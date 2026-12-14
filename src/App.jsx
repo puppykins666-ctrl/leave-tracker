@@ -12,15 +12,17 @@ import DayNotes from "./DayNotes";
 import Requests from "./Requests";
 import Notifications from "./Notifications";
 import useRequests from "./useRequests";
+import Home from "./Home";
+import Profile from "./Profile";
+import TabBar, { AppBar } from "./TabBar";
 import { Garland, Wreath } from "./Festive";
 import { loadTheme, applyTheme } from "./themeStore";
-import { toKey, dayOfWeek, formatDate, eachDay, highlightStyle } from "./helpers";
+import { toKey, parseKey, dayOfWeek, formatDate, eachDay, highlightStyle } from "./helpers";
 
 const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
 const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const PALETTE = ["#f87171", "#60a5fa", "#34d399", "#fbbf24", "#c084fc", "#fb923c", "#2dd4bf", "#f472b6"];
 
-// Only the holiday download cache stays in the browser
 function load(name, fallback) {
   try {
     const v = localStorage.getItem(name);
@@ -30,7 +32,6 @@ function load(name, fallback) {
   }
 }
 
-// The database uses snake_case, the app uses camelCase. These convert between them.
 const toEmployee = (r) => ({
   id: r.id,
   name: r.name,
@@ -49,7 +50,6 @@ const toLeave = (r) => ({
   portion: r.portion,
 });
 
-// Asks the free Nager.Date service for a country's public holidays
 async function fetchHolidays(code, year) {
   const res = await fetch(`https://date.nager.at/api/v3/PublicHolidays/${year}/${code}`);
   if (!res.ok) throw new Error("Not available");
@@ -57,7 +57,6 @@ async function fetchHolidays(code, year) {
   return data.map((h) => ({ date: h.date, name: h.name }));
 }
 
-// Approved leave looks as before; pending requests get faded stripes and a dashed outline
 function cellStyle(entries, waiting) {
   const base = highlightStyle(entries);
   if (waiting.length === 0) return base;
@@ -71,8 +70,9 @@ function cellStyle(entries, waiting) {
     outlineOffset: "-3px",
   };
 }
-/* ---------- Form: add / edit leave ---------- */
-function LeaveForm({ employees, holidays, types, defaultDate, initial, mode,onSave, onClose }) {
+
+/* ---------- Form: add / edit / request leave ---------- */
+function LeaveForm({ employees, holidays, types, defaultDate, initial, mode, onSave, onClose }) {
   const [employeeId, setEmployeeId] = useState(initial?.employeeId ?? employees[0]?.id);
   const [type, setType] = useState(initial?.type ?? types[0]);
   const [startDate, setStartDate] = useState(initial?.startDate ?? defaultDate);
@@ -82,7 +82,6 @@ function LeaveForm({ employees, holidays, types, defaultDate, initial, mode,onSa
 
   const emp = employees.find((e) => String(e.id) === String(employeeId));
   const allDays = startDate && endDate ? eachDay(startDate, endDate) : [];
-  // A day counts only if it is not a regular day off and not a public holiday
   const workDays = emp
     ? allDays.filter((k) => !emp.daysOff.includes(dayOfWeek(k)) && !(k in holidays))
     : [];
@@ -102,7 +101,7 @@ function LeaveForm({ employees, holidays, types, defaultDate, initial, mode,onSa
 
   return (
     <>
-            <h2>{mode === "request" ? "Request leave" : initial ? "Edit leave" : "Add leave"}</h2>
+      <h2>{mode === "request" ? "Request leave" : initial ? "Edit leave" : "Add leave"}</h2>
 
       <div className="field">
         <label>Employee</label>
@@ -143,11 +142,11 @@ function LeaveForm({ employees, holidays, types, defaultDate, initial, mode,onSa
       </div>
 
       <div className="field">
-             <label>
-        {mode === "request"
-          ? "Reason (only you and your managers can see this)"
-          : "Reason / notes (private, only owners and admins see this)"}
-      </label>
+        <label>
+          {mode === "request"
+            ? "Reason (only you and your managers can see this)"
+            : "Reason / notes (private, only owners and admins see this)"}
+        </label>
         <textarea rows="3" value={note} onChange={(e) => setNote(e.target.value)} />
       </div>
 
@@ -161,7 +160,7 @@ function LeaveForm({ employees, holidays, types, defaultDate, initial, mode,onSa
       </p>
 
       <button className="primary" disabled={!canSave} onClick={submit}>
-               {mode === "request" ? "Send request" : initial ? "Save changes" : "Save leave"}
+        {mode === "request" ? "Send request" : initial ? "Save changes" : "Save leave"}
       </button>
       <button className="close" onClick={onClose}>Cancel</button>
     </>
@@ -300,7 +299,7 @@ function HolidaysPanel({
 export default function App({ workspace, role, userId }) {
   const canEdit = role === "owner" || role === "admin";
   const isOwner = role === "owner";
-    const isStaff = role === "staff";
+  const isStaff = role === "staff";
   const wsId = workspace.id;
 
   const today = new Date();
@@ -311,6 +310,7 @@ export default function App({ workspace, role, userId }) {
   const [selected, setSelected] = useState(null);
   const [modal, setModal] = useState(null);
   const [overview, setOverview] = useState(false);
+  const [tab, setTab] = useState("home");
   const [dir, setDir] = useState("");
   const [touchStart, setTouchStart] = useState(null);
   const [theme, setTheme] = useState(loadTheme);
@@ -323,29 +323,25 @@ export default function App({ workspace, role, userId }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Shared data (lives in Supabase)
   const [employees, setEmployees] = useState([]);
   const [leave, setLeave] = useState([]);
   const [leaveTypes, setLeaveTypes] = useState([]);
-  const [notes, setNotes] = useState({}); // { leaveId: "reason" }, owners and admins only
-  const [dayNotes, setDayNotes] = useState([]); // [{ id, date, note }], owners and admins only
+  const [notes, setNotes] = useState({});
+  const [dayNotes, setDayNotes] = useState([]);
   const [typeDefaults, setTypeDefaults] = useState({});
   const [country, setCountry] = useState("");
   const [holidaysManual, setHolidaysManual] = useState([]);
   const [holidaysRemoved, setHolidaysRemoved] = useState([]);
 
-  // Only a download cache stays in the browser
   const [holidaysAuto, setHolidaysAuto] = useState(() => load("lt-holidays-auto", {}));
   const [holidayStatus, setHolidayStatus] = useState("");
   const [retry, setRetry] = useState(0);
 
-  // Filters store what is HIDDEN, so brand-new people and types show up by default
   const [hiddenEmployees, setHiddenEmployees] = useState([]);
   const [hiddenTypes, setHiddenTypes] = useState([]);
 
   useEffect(() => localStorage.setItem("lt-holidays-auto", JSON.stringify(holidaysAuto)), [holidaysAuto]);
 
-  // Load this business's data from the database
   useEffect(() => {
     async function loadAll() {
       const [emps, lv, types, hol, ws, nts] = await Promise.all([
@@ -383,7 +379,6 @@ export default function App({ workspace, role, userId }) {
     loadAll();
   }, [wsId]);
 
-  // Day notes are private, so only owners and admins ask for them
   useEffect(() => {
     if (!canEdit) return;
     supabase
@@ -397,7 +392,6 @@ export default function App({ workspace, role, userId }) {
       });
   }, [wsId, canEdit]);
 
-  // Fetch holidays whenever the country or viewed year changes (cached after the first time)
   useEffect(() => {
     if (country.length !== 2) {
       setHolidayStatus("");
@@ -425,7 +419,6 @@ export default function App({ workspace, role, userId }) {
     };
   }, [country, year, retry]);
 
-  // One lookup of every known holiday: { "2026-12-25": "Christmas Day", ... }
   const holidayMap = {};
   Object.entries(holidaysAuto).forEach(([k, list]) => {
     if (k.startsWith(country + "-")) {
@@ -569,11 +562,7 @@ export default function App({ workspace, role, userId }) {
   }
 
   async function addHoliday(h) {
-    const del = await supabase
-      .from("holidays")
-      .delete()
-      .eq("workspace_id", wsId)
-      .eq("date", h.date);
+    const del = await supabase.from("holidays").delete().eq("workspace_id", wsId).eq("date", h.date);
     if (del.error) return setError(del.error.message);
 
     const ins = await supabase
@@ -628,7 +617,6 @@ export default function App({ workspace, role, userId }) {
     setEmployees((prev) => prev.map((e) => (e.id === id ? { ...e, archived: false } : e)));
   }
 
-    // Both return an error message, or null when it worked
   async function linkEmployee(empId, email) {
     const { data, error } = await supabase.rpc("link_employee", { emp: empId, member_email: email });
     if (error) return error.message;
@@ -668,7 +656,6 @@ export default function App({ workspace, role, userId }) {
     setEmployees((prev) => prev.map((e) => (e.id === empId ? { ...e, allowances: next } : e)));
   }
 
-  // A person's yearly limit for a type: their own override, else the default, else none
   function limitFor(emp, type) {
     const own = emp.allowances?.[type];
     if (own != null) return own;
@@ -730,7 +717,6 @@ export default function App({ workspace, role, userId }) {
     }
   }
 
-  // Who is on leave on a date? Respects filters, skips days off AND public holidays
   function leaveOn(key) {
     if (key in holidayMap) return [];
     return leave
@@ -745,14 +731,42 @@ export default function App({ workspace, role, userId }) {
       .filter((l) => l.employee && !l.employee.daysOff.includes(dayOfWeek(key)));
   }
 
-    const activeEmployees = employees.filter((e) => !e.archived);
-      const myEmployee = employees.find((e) => e.userId === userId && !e.archived);
-        const canRequest = (isStaff || role === "admin") && !!myEmployee;
+  const activeEmployees = employees.filter((e) => !e.archived);
+  const myEmployee = employees.find((e) => e.userId === userId && !e.archived);
+  const canRequest = (isStaff || role === "admin") && !!myEmployee;
 
   const rq = useRequests({
     wsId, userId, canEdit, employees, hiddenEmployees, hiddenTypes, holidayMap,
     setLeave, setNotes, setError, setModal,
   });
+
+  function pickDay(key) {
+    const d = parseKey(key);
+    setYear(d.getFullYear());
+    setMonth(d.getMonth());
+    setSelected(key);
+    setTab("calendar");
+  }
+
+  const renderRequests = (onClose) => (
+    <Requests
+      requests={rq.requests}
+      employees={employees}
+      leave={leave}
+      holidays={holidayMap}
+      limitFor={limitFor}
+      userId={userId}
+      isManager={canEdit}
+      canRequest={canRequest}
+      linked={!!myEmployee}
+      onNew={() => setModal({ kind: "request", date: todayKey })}
+      onApprove={(id) => rq.decide(id, true)}
+      onDeny={(id, reason) => rq.decide(id, false, reason)}
+      onCancel={rq.cancelRequest}
+      onClose={onClose}
+    />
+  );
+
   const noteDates = new Set(dayNotes.map((n) => n.date));
   const monthName = new Date(year, month, 1).toLocaleString("default", { month: "long" });
 
@@ -780,135 +794,162 @@ export default function App({ workspace, role, userId }) {
         </p>
       )}
 
-      <header className="header">
-        <button onClick={() => changeMonth(-1)}>‹</button>
-        <h1>{monthName} {year}</h1>
-        <button onClick={() => changeMonth(1)}>›</button>
-      </header>
+      <AppBar name={workspace.name} unread={rq.unread} onBell={() => setModal({ kind: "alerts" })} />
 
-            {!canEdit && !isStaff && <p className="muted">View only</p>}
-            {(isStaff || role === "admin") && !myEmployee && (
-        <p className="muted">
-          Your account isn't linked to a name yet. Ask a manager to link it so you can request leave.
-        </p>
+      {tab === "home" && (
+        <Home
+          employees={employees}
+          leave={leave}
+          types={leaveTypes}
+          holidays={holidayMap}
+          todayKey={todayKey}
+          limitFor={limitFor}
+          pendingCount={rq.pendingCount}
+          primary={
+            canRequest
+              ? { label: "Request leave", run: () => setModal({ kind: "request", date: todayKey }) }
+              : canEdit
+              ? { label: "+ Add leave", run: () => setModal({ kind: "leave", date: todayKey }) }
+              : null
+          }
+          onPick={pickDay}
+          onSeeAll={() => setTab("calendar")}
+        />
       )}
 
-            <div className="actions">
-        {canEdit && (
-          <button className="primary" onClick={() => setModal({ kind: "leave", date: todayKey })}>
-            + Leave
-          </button>
-        )}
-        {canEdit && (
-          <button className="secondary" onClick={() => setModal({ kind: "person" })}>
-            + Person
-          </button>
-        )}
-        {canRequest && (
-          <button className="primary" onClick={() => setModal({ kind: "request", date: todayKey })}>
-            Request leave
-          </button>
-        )}
-      </div>
+      {tab === "requests" && <div className="panel">{renderRequests(() => setTab("home"))}</div>}
 
-      <div className="tabs">
-        <button onClick={() => setModal({ kind: "holidays" })}>Holidays</button>
-        <button onClick={() => setModal({ kind: "stats" })}>Stats</button>
-        <button onClick={() => setOverview(true)}>Year</button>
-        <button onClick={() => setModal({ kind: "theme" })}>Theme</button>
-                {(canEdit || isStaff) && (
-          <button onClick={() => setModal({ kind: "requests" })}>
-            Requests{rq.pendingCount > 0 && <span className="badge">{rq.pendingCount}</span>}
-          </button>
-        )}
-        <button onClick={() => setModal({ kind: "alerts" })}>
-          Alerts{rq.unread > 0 && <span className="badge">{rq.unread}</span>}
-        </button>
-        {isOwner && <button onClick={() => setModal({ kind: "members" })}>Members</button>}
-      </div>
-
-      {employees.length === 0 && (
-        <p className="muted">
-          {canEdit ? "No people yet. Tap + Person to add your first one." : "No people have been added yet."}
-        </p>
+      {tab === "profile" && (
+        <Profile
+          workspaceName={workspace.name}
+          role={role}
+          canEdit={canEdit}
+          isOwner={isOwner}
+          unread={rq.unread}
+          onOpen={(kind) => setModal({ kind })}
+          onYear={() => setOverview(true)}
+        />
       )}
 
-      <div className="chips">
-        {activeEmployees.map((e) => (
-          <button
-            key={e.id}
-            className={"chip" + (hiddenEmployees.includes(e.id) ? " off" : "")}
-            style={{ "--c": e.color }}
-            onClick={() => toggle(hiddenEmployees, setHiddenEmployees, e.id)}
-          >
-            <span className="chip-dot" />
-            {e.name}
-          </button>
-        ))}
-        {canEdit && (
-          <button className="chip ghost" onClick={() => setModal({ kind: "people" })}>
-            Manage
-          </button>
-        )}
-      </div>
+      {tab === "calendar" && (
+        <>
+          <header className="header">
+            <button onClick={() => changeMonth(-1)}>‹</button>
+            <h1>{monthName} {year}</h1>
+            <button onClick={() => changeMonth(1)}>›</button>
+          </header>
 
-      <div className="chips">
-        {hiddenTypes.length > 0 && (
-          <button className="chip" onClick={() => setHiddenTypes([])}>
-            All
-          </button>
-        )}
-        {leaveTypes.map((t) => (
-          <button
-            key={t}
-            className={"chip" + (hiddenTypes.includes(t) ? " off" : "")}
-            onClick={() => toggle(hiddenTypes, setHiddenTypes, t)}
-          >
-            {t}
-          </button>
-        ))}
-        {canEdit && (
-          <button className="chip ghost" onClick={() => setModal({ kind: "types" })}>
-            Types
-          </button>
-        )}
-      </div>
+          {!canEdit && !isStaff && <p className="muted">View only</p>}
+          {(isStaff || role === "admin") && !myEmployee && (
+            <p className="muted">
+              Your account isn't linked to a name yet. Ask a manager to link it so you can request leave.
+            </p>
+          )}
 
-      <div
-        key={`${year}-${month}`}
-        className={"page " + dir}
-        onTouchStart={onTouchStart}
-        onTouchEnd={onTouchEnd}
-      >
-        <div className="grid">
-          {WEEKDAYS.map((w, i) => (
-            <div key={i} className="weekday">{w}</div>
-          ))}
+          <div className="actions">
+            {canEdit && (
+              <button className="primary" onClick={() => setModal({ kind: "leave", date: todayKey })}>
+                + Leave
+              </button>
+            )}
+            {canEdit && (
+              <button className="secondary" onClick={() => setModal({ kind: "person" })}>
+                + Person
+              </button>
+            )}
+            {canRequest && (
+              <button className="primary" onClick={() => setModal({ kind: "request", date: todayKey })}>
+                Request leave
+              </button>
+            )}
+          </div>
 
-          {cells.map((day, i) => {
-            if (day === null) return <div key={i} className="cell empty" />;
+          {employees.length === 0 && (
+            <p className="muted">
+              {canEdit ? "No people yet. Tap + Person to add your first one." : "No people have been added yet."}
+            </p>
+          )}
 
-            const key = toKey(year, month, day);
-            const entries = leaveOn(key);
-            const isHoliday = key in holidayMap;
-
-            return (
-              <div
-                key={i}
-                className={
-                  "cell" + (key === todayKey ? " today" : "") + (isHoliday ? " holiday" : "")
-                }
-                                style={cellStyle(entries, rq.pendingOn(key))}
-                onClick={() => setSelected(key)}
+          <div className="chips">
+            {activeEmployees.map((e) => (
+              <button
+                key={e.id}
+                className={"chip" + (hiddenEmployees.includes(e.id) ? " off" : "")}
+                style={{ "--c": e.color }}
+                onClick={() => toggle(hiddenEmployees, setHiddenEmployees, e.id)}
               >
-                {theme.festive && key === todayKey && <Wreath />}
-                <span className="num">{day}</span>
-                {canEdit && noteDates.has(key) && <span className="note-dot" />}
-              </div>
-            );
-          })}
-        </div>
-      </div>
+                <span className="chip-dot" />
+                {e.name}
+              </button>
+            ))}
+            {canEdit && (
+              <button className="chip ghost" onClick={() => setModal({ kind: "people" })}>
+                Manage
+              </button>
+            )}
+          </div>
+
+          <div className="chips">
+            {hiddenTypes.length > 0 && (
+              <button className="chip" onClick={() => setHiddenTypes([])}>
+                All
+              </button>
+            )}
+            {leaveTypes.map((t) => (
+              <button
+                key={t}
+                className={"chip" + (hiddenTypes.includes(t) ? " off" : "")}
+                onClick={() => toggle(hiddenTypes, setHiddenTypes, t)}
+              >
+                {t}
+              </button>
+            ))}
+            {canEdit && (
+              <button className="chip ghost" onClick={() => setModal({ kind: "types" })}>
+                Types
+              </button>
+            )}
+          </div>
+
+          <div
+            key={`${year}-${month}`}
+            className={"page " + dir}
+            onTouchStart={onTouchStart}
+            onTouchEnd={onTouchEnd}
+          >
+            <div className="grid">
+              {WEEKDAYS.map((w, i) => (
+                <div key={i} className="weekday">{w}</div>
+              ))}
+
+              {cells.map((day, i) => {
+                if (day === null) return <div key={i} className="cell empty" />;
+
+                const key = toKey(year, month, day);
+                const entries = leaveOn(key);
+                const isHoliday = key in holidayMap;
+
+                return (
+                  <div
+                    key={i}
+                    className={
+                      "cell" + (key === todayKey ? " today" : "") + (isHoliday ? " holiday" : "")
+                    }
+                    style={cellStyle(entries, rq.pendingOn(key))}
+                    onClick={() => setSelected(key)}
+                  >
+                    {theme.festive && key === todayKey && <Wreath />}
+                    <span className="num">{day}</span>
+                    {canEdit && noteDates.has(key) && <span className="note-dot" />}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </>
+      )}
+
+      <TabBar tab={tab} onChange={setTab} showRequests={canEdit || isStaff} pending={rq.pendingCount} />
 
       {/* Day popup */}
       {selected && !modal && (
@@ -955,6 +996,7 @@ export default function App({ workspace, role, userId }) {
                 </div>
               </div>
             ))}
+
             {canEdit && (
               <DayNotes
                 key={selected}
@@ -987,7 +1029,7 @@ export default function App({ workspace, role, userId }) {
         </div>
       )}
 
-      {/* Forms */}
+      {/* Forms and panels */}
       {modal && (
         <div className="overlay" onClick={() => setModal(null)}>
           <div className="sheet" onClick={(e) => e.stopPropagation()}>
@@ -1040,7 +1082,7 @@ export default function App({ workspace, role, userId }) {
                 onClose={() => setModal(null)}
               />
             )}
-                        {modal.kind === "people" && (
+            {modal.kind === "people" && (
               <People
                 workspaceId={wsId}
                 isOwner={isOwner}
@@ -1081,7 +1123,7 @@ export default function App({ workspace, role, userId }) {
             {modal.kind === "theme" && (
               <Theme theme={theme} onChange={changeTheme} onClose={() => setModal(null)} />
             )}
-                        {modal.kind === "request" && myEmployee && (
+            {modal.kind === "request" && myEmployee && (
               <LeaveForm
                 mode="request"
                 employees={[myEmployee]}
@@ -1092,24 +1134,7 @@ export default function App({ workspace, role, userId }) {
                 onClose={() => setModal(null)}
               />
             )}
-            {modal.kind === "requests" && (
-              <Requests
-                requests={rq.requests}
-                employees={employees}
-                leave={leave}
-                holidays={holidayMap}
-                limitFor={limitFor}
-                isManager={canEdit}
-                canRequest={canRequest}
-                userId={userId}
-                linked={!!myEmployee}
-                onNew={() => setModal({ kind: "request", date: todayKey })}
-                onApprove={(id) => rq.decide(id, true)}
-                onDeny={(id, reason) => rq.decide(id, false, reason)}
-                onCancel={rq.cancelRequest}
-                onClose={() => setModal(null)}
-              />
-            )}
+            {modal.kind === "requests" && renderRequests(() => setModal(null))}
             {modal.kind === "alerts" && (
               <Notifications items={rq.notifications} onRead={rq.markRead} onClose={() => setModal(null)} />
             )}
@@ -1126,10 +1151,12 @@ export default function App({ workspace, role, userId }) {
           todayKey={todayKey}
           onYearChange={(delta) => setYear(year + delta)}
           onPickMonth={(m) => {
+            setTab("calendar");
             setMonth(m);
             setOverview(false);
           }}
           onPickDay={(m, key) => {
+            setTab("calendar");
             setMonth(m);
             setOverview(false);
             setSelected(key);
