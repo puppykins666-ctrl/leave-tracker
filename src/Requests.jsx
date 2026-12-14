@@ -1,0 +1,148 @@
+import { useState } from "react";
+import { parseKey, formatWhen, leaveDays, fmt } from "./helpers";
+
+const short = (k) => parseKey(k).toLocaleDateString("default", { month: "short", day: "numeric" });
+const span = (r) => (r.startDate === r.endDate ? short(r.startDate) : `${short(r.startDate)} to ${short(r.endDate)}`);
+const COLORS = { pending: "var(--warn)", approved: "var(--ok)", denied: "var(--danger)", cancelled: "var(--muted)" };
+
+export default function Requests({
+  requests, employees, leave, holidays, limitFor, userId,
+  isManager, canRequest, linked, onNew, onApprove, onDeny, onCancel, onClose,
+}) {
+  const [denyId, setDenyId] = useState(null);
+  const [reason, setReason] = useState("");
+
+  const empOf = (id) => employees.find((e) => e.id === id);
+  const pending = requests
+    .filter((r) => r.status === "pending")
+    .sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1)); // oldest first
+  const past = requests.filter((r) => r.status !== "pending").slice(0, 15);
+
+  // What an approver wants to know before deciding
+  function review(r) {
+    const emp = empOf(r.employeeId);
+    if (!emp) return null;
+    const year = Number(r.startDate.slice(0, 4));
+    const days = leaveDays(emp, r.startDate, r.endDate, r.portion, holidays, year);
+    const used = leave
+      .filter((l) => l.employeeId === r.employeeId && l.type === r.type)
+      .reduce((a, l) => a + leaveDays(emp, l.startDate, l.endDate, l.portion, holidays, year), 0);
+    const limit = limitFor(emp, r.type);
+
+    const overlaps = (a) => a.startDate <= r.endDate && a.endDate >= r.startDate;
+    const clash = [
+      ...employees
+        .filter((e) => e.id !== r.employeeId && leave.some((l) => l.employeeId === e.id && overlaps(l)))
+        .map((e) => e.name),
+      ...requests
+        .filter((x) => x.id !== r.id && x.status === "pending" && x.employeeId !== r.employeeId && overlaps(x))
+        .map((x) => `${empOf(x.employeeId)?.name || "Someone"} (pending)`),
+    ];
+    return { emp, year, days, used, limit, clash };
+  }
+
+  function card(r, manager) {
+    const emp = empOf(r.employeeId);
+        const info = manager && r.status === "pending" && r.requestedBy !== userId ? review(r) : null;
+    const over = info && info.limit != null && info.used + info.days > info.limit;
+
+    return (
+      <div key={r.id} className="stat-card">
+        <div className="stat-head">
+          {emp && <span className="chip-dot" style={{ "--c": emp.color }} />}
+          <strong>{emp ? emp.name : "Unknown"}</strong>
+          <span className="stat-total status" style={{ color: COLORS[r.status] }}>{r.status}</span>
+        </div>
+
+        <div className="muted">
+          {r.type} · {span(r)}
+          {r.portion !== "full" && ` (${r.portion.toUpperCase()} half)`}
+          {info && ` · ${fmt(info.days)} working day${info.days === 1 ? "" : "s"}`}
+        </div>
+        <div className="muted" style={{ textTransform: "none" }}>Submitted {formatWhen(r.createdAt)}</div>
+
+        {r.note && <p style={{ margin: "8px 0 0" }}>{r.note}</p>}
+        {r.decisionNote && (
+          <p className="muted" style={{ textTransform: "none", margin: "6px 0 0" }}>
+            Manager's note: {r.decisionNote}
+          </p>
+        )}
+
+        {info && (
+          <>
+            <p className={"preview" + (over ? " warn" : "")} style={{ marginTop: 8 }}>
+              {info.limit != null
+                ? `Would take ${info.emp.name} to ${fmt(info.used + info.days)}/${fmt(info.limit)} ${r.type} for ${info.year}`
+                : `${fmt(info.used)} ${r.type} used so far in ${info.year} (no limit set)`}
+            </p>
+            {info.clash.length > 0 && (
+              <p className="muted" style={{ textTransform: "none", margin: "6px 0 0" }}>
+                Also off or waiting in this period: {info.clash.join(", ")}
+              </p>
+            )}
+
+            {denyId === r.id ? (
+              <div className="field" style={{ marginTop: 8 }}>
+                <label>Reason for denying (optional)</label>
+                <textarea rows="2" value={reason} onChange={(e) => setReason(e.target.value)} />
+                <button
+                  className="secondary"
+                  onClick={() => {
+                    onDeny(r.id, reason.trim());
+                    setDenyId(null);
+                    setReason("");
+                  }}
+                >
+                  Confirm deny
+                </button>
+                <button className="close" onClick={() => setDenyId(null)}>Cancel</button>
+              </div>
+            ) : (
+              <div className="row" style={{ marginTop: 8 }}>
+                <button className="primary" onClick={() => onApprove(r.id)}>Approve</button>
+                <button className="secondary" onClick={() => { setDenyId(r.id); setReason(""); }}>Deny</button>
+              </div>
+            )}
+          </>
+        )}
+
+                {(!manager || r.requestedBy === userId) && r.status === "pending" && (
+          <button className="delete" style={{ marginTop: 8 }} onClick={() => onCancel(r.id)}>
+            Cancel request
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <h2>{isManager ? "Leave requests" : "My requests"}</h2>
+
+      {canRequest && <button className="primary" onClick={onNew}>New request</button>}
+      {!isManager && !linked && (
+        <p className="muted">
+          Your account isn't linked to a name on the calendar yet. Ask a manager to link it, then you can request leave.
+        </p>
+      )}
+
+      {isManager ? (
+        <>
+          <h3 className="subhead">Waiting for a decision ({pending.length})</h3>
+          {pending.length === 0 && <p className="muted">Nothing waiting.</p>}
+          {pending.map((r) => card(r, true))}
+
+          {past.length > 0 && <h3 className="subhead">Recently decided</h3>}
+          {past.map((r) => card(r, true))}
+        </>
+      ) : (
+        <>
+          {requests.length === 0 && <p className="muted">You haven't made any requests yet.</p>}
+          {requests.map((r) => card(r, false))}
+        </>
+      )}
+
+      <button className="close" onClick={onClose}>Done</button>
+    </>
+  );
+}
