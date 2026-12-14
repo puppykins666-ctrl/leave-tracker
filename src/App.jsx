@@ -15,6 +15,7 @@ import useRequests from "./useRequests";
 import Home from "./Home";
 import Profile from "./Profile";
 import TabBar, { AppBar } from "./TabBar";
+import Calendar from "./Calendar";
 import { Garland, Wreath } from "./Festive";
 import { loadTheme, applyTheme } from "./themeStore";
 import { toKey, parseKey, dayOfWeek, formatDate, eachDay, highlightStyle } from "./helpers";
@@ -311,6 +312,7 @@ export default function App({ workspace, role, userId }) {
   const [modal, setModal] = useState(null);
   const [overview, setOverview] = useState(false);
   const [tab, setTab] = useState("home");
+    const [picked, setPicked] = useState(todayKey);
   const [dir, setDir] = useState("");
   const [touchStart, setTouchStart] = useState(null);
   const [theme, setTheme] = useState(loadTheme);
@@ -740,11 +742,15 @@ export default function App({ workspace, role, userId }) {
     setLeave, setNotes, setError, setModal,
   });
 
-  function pickDay(key) {
+    function choose(key) {
     const d = parseKey(key);
     setYear(d.getFullYear());
     setMonth(d.getMonth());
-    setSelected(key);
+    setPicked(key);
+  }
+
+  function pickDay(key) {
+    choose(key);
     setTab("calendar");
   }
 
@@ -831,13 +837,30 @@ export default function App({ workspace, role, userId }) {
         />
       )}
 
-      {tab === "calendar" && (
+            {tab === "calendar" && (
         <>
-          <header className="header">
-            <button onClick={() => changeMonth(-1)}>‹</button>
-            <h1>{monthName} {year}</h1>
-            <button onClick={() => changeMonth(1)}>›</button>
-          </header>
+          <Calendar
+            year={year}
+            month={month}
+            todayKey={todayKey}
+            picked={picked}
+            onChoose={choose}
+            onMonth={changeMonth}
+            dir={dir}
+            onTouchStart={onTouchStart}
+            onTouchEnd={onTouchEnd}
+            leaveOn={leaveOn}
+            pendingOn={rq.pendingOn}
+            holidays={holidayMap}
+            noteDates={noteDates}
+            canEdit={canEdit}
+          
+            festive={theme.festive}
+                        onOpen={(key) => {
+              choose(key);
+              setSelected(key);
+            }}
+          />
 
           {!canEdit && !isStaff && <p className="muted">View only</p>}
           {(isStaff || role === "admin") && !myEmployee && (
@@ -848,7 +871,7 @@ export default function App({ workspace, role, userId }) {
 
           <div className="actions">
             {canEdit && (
-              <button className="primary" onClick={() => setModal({ kind: "leave", date: todayKey })}>
+              <button className="primary" onClick={() => setModal({ kind: "leave", date: picked })}>
                 + Leave
               </button>
             )}
@@ -858,17 +881,11 @@ export default function App({ workspace, role, userId }) {
               </button>
             )}
             {canRequest && (
-              <button className="primary" onClick={() => setModal({ kind: "request", date: todayKey })}>
+              <button className="primary" onClick={() => setModal({ kind: "request", date: picked })}>
                 Request leave
               </button>
             )}
           </div>
-
-          {employees.length === 0 && (
-            <p className="muted">
-              {canEdit ? "No people yet. Tap + Person to add your first one." : "No people have been added yet."}
-            </p>
-          )}
 
           <div className="chips">
             {activeEmployees.map((e) => (
@@ -910,45 +927,8 @@ export default function App({ workspace, role, userId }) {
               </button>
             )}
           </div>
-
-          <div
-            key={`${year}-${month}`}
-            className={"page " + dir}
-            onTouchStart={onTouchStart}
-            onTouchEnd={onTouchEnd}
-          >
-            <div className="grid">
-              {WEEKDAYS.map((w, i) => (
-                <div key={i} className="weekday">{w}</div>
-              ))}
-
-              {cells.map((day, i) => {
-                if (day === null) return <div key={i} className="cell empty" />;
-
-                const key = toKey(year, month, day);
-                const entries = leaveOn(key);
-                const isHoliday = key in holidayMap;
-
-                return (
-                  <div
-                    key={i}
-                    className={
-                      "cell" + (key === todayKey ? " today" : "") + (isHoliday ? " holiday" : "")
-                    }
-                    style={cellStyle(entries, rq.pendingOn(key))}
-                    onClick={() => setSelected(key)}
-                  >
-                    {theme.festive && key === todayKey && <Wreath />}
-                    <span className="num">{day}</span>
-                    {canEdit && noteDates.has(key) && <span className="note-dot" />}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
         </>
       )}
-
       <TabBar tab={tab} onChange={setTab} showRequests={canEdit || isStaff} pending={rq.pendingCount} />
 
       {/* Day popup */}
@@ -1155,11 +1135,10 @@ export default function App({ workspace, role, userId }) {
             setMonth(m);
             setOverview(false);
           }}
-          onPickDay={(m, key) => {
+                   onPickDay={(m, key) => {
             setTab("calendar");
-            setMonth(m);
+            choose(key);
             setOverview(false);
-            setSelected(key);
           }}
           onClose={() => setOverview(false)}
         />
