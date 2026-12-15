@@ -1,23 +1,30 @@
 import { useState } from "react";
 import { toKey, parseKey } from "./helpers";
 import { Wreath } from "./Festive";
+import { NotebookPen } from "lucide-react";
+import { Siren } from "lucide-react";
+import {
+  Palmtree,
+  Moon,
+  Sun,
+  ShieldPlus,
+  CalendarCheck,
+  TreePine
+} from "lucide-react";
+
 
 const WEEK = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-const svg = (d) => (
-  <svg className="ticon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    {d}
-  </svg>
-);
 
 const ICONS = {
-  vacation: svg(<><path d="M12 21c0-5 .6-8 2.2-11" /><path d="M14.2 10C13 7 10 6 7 7c2 .2 4 1.2 5 3" /><path d="M14.2 10c0-3 2.2-5 5-5-2 1-3 3-3 5" /><path d="M14.2 10c2.2 0 4 1.2 5 3.2-2-1-3.600-1.200-5-1" /><path d="M8 21h8" /></>),
-  sick: svg(<path d="M20 14.500A8 8 0 1 1 9.500 4a6.500 6.500 0 0 0 10.500 10.500z" />),
-  casual: svg(<><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M2 12h2M20 12h2" /></>),
-  emergency: svg(<><path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z" /><path d="M12 9v6M9 12h6" /></>),
-  other: svg(<><rect x="4" y="5" width="16" height="15" rx="3" /><path d="M4 10h16M9 15l2 2 4-4" /></>),
-  holiday: svg(<><path d="M12 3l5 7h-3l4 6H6l4-6H7z" /><path d="M12 16v5" /></>),
+  vacation: <Palmtree className="ticon" size={16} strokeWidth={1.8} />,
+  sick: <ShieldPlus className="ticon" size={16} strokeWidth={1.8} />,
+  casual: <Sun className="ticon" size={16} strokeWidth={1.8} />,
+  emergency: <Siren className="ticon" size={16} strokeWidth={1.8} />,
+  other: <CalendarCheck className="ticon" size={16} strokeWidth={1.8} />,
+  holiday: <TreePine className="ticon" size={16} strokeWidth={1.8} />,
 };
+
 const SHORT = { sick: "Sick", emergency: "Emerg." };
 const labelFor = (type) => SHORT[type] || cap(type);
 const iconFor = (type) => ICONS[type] || ICONS.other;
@@ -129,7 +136,9 @@ export default function Calendar({
           </div>
         )}
 
-        {canEdit && noteDates.has(key) && <span className="note-dot" />}
+     {canEdit && noteDates.has(key) && (
+  <NotebookPen className="note-indicator" size={15} strokeWidth={1.8} />
+)}
       </div>
     );
   }
