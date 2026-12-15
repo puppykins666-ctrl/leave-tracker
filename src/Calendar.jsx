@@ -18,8 +18,8 @@ const ICONS = {
   other: svg(<><rect x="4" y="5" width="16" height="15" rx="3" /><path d="M4 10h16M9 15l2 2 4-4" /></>),
   holiday: svg(<><path d="M12 3l5 7h-3l4 6H6l4-6H7z" /><path d="M12 16v5" /></>),
 };
-const LABELS = { sick: "Sick Leave" };
-const labelFor = (type) => LABELS[type] || cap(type);
+const SHORT = { sick: "Sick", emergency: "Emerg." };
+const labelFor = (type) => SHORT[type] || cap(type);
 const iconFor = (type) => ICONS[type] || ICONS.other;
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 

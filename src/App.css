@@ -1422,3 +1422,52 @@ body {
 .tlabel.holi {
   color: #ff8aa1;
 }
+
+/* ===== Phone-friendly tiles ===== */
+.grid {
+  gap: 4px;
+}
+
+.grid .cell.tcell {
+  height: 64px;
+  border-radius: 12px;
+  padding: 3px 1px 3px;
+}
+
+.tcell .num {
+  font-size: 0.75rem;
+  padding-left: 4px;
+}
+
+.ticon {
+  width: 17px;
+  height: 17px;
+}
+
+.tlabel {
+  max-width: 100%;
+  font-size: 0.55rem;
+  letter-spacing: -0.2px;
+  gap: 1px;
+}
+
+.tlabel span {
+  display: block;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tlabel.holi span {
+  white-space: normal;
+  line-height: 1.05;
+  font-size: 0.5rem;
+}
+
+@media (max-width: 420px) {
+  .app {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+}
