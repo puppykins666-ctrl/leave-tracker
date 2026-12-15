@@ -3,6 +3,7 @@ import { toKey, parseKey } from "./helpers";
 import { Wreath } from "./Festive";
 import { NotebookPen } from "lucide-react";
 import { Siren } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
   Palmtree,
   Moon,
@@ -188,10 +189,24 @@ export default function Calendar({
   return (
     <>
       <div className="cal-head">
-        <button onClick={() => step(-1)}>‹</button>
-        <h1>{title}</h1>
-        <button onClick={() => step(1)}>›</button>
-      </div>
+  <button
+    className="cal-nav"
+    onClick={() => step(-1)}
+    aria-label="Previous period"
+  >
+    <ChevronLeft size={20} strokeWidth={2} />
+  </button>
+
+  <h1>{title}</h1>
+
+  <button
+    className="cal-nav"
+    onClick={() => step(1)}
+    aria-label="Next period"
+  >
+    <ChevronRight size={20} strokeWidth={2} />
+  </button>
+</div>
 
       <div className="seg">
         {[["month", "Month"], ["week", "Week"], ["agenda", "Agenda"]].map(([id, label]) => (

@@ -194,6 +194,7 @@ function PersonForm({ count, onSave, onClose }) {
 
       <div className="field">
         <label>Regular days off</label>
+        <div className="filter-heading">EMPLOYEES</div>
         <div className="chips">
           {DAY_NAMES.map((n, d) => (
             <button
@@ -886,26 +887,33 @@ export default function App({ workspace, role, userId }) {
               </button>
             )}
           </div>
-
+<div className="filter-heading">EMPLOYEES</div>
           <div className="chips">
-            {activeEmployees.map((e) => (
-              <button
-                key={e.id}
-                className={"chip" + (hiddenEmployees.includes(e.id) ? " off" : "")}
-                style={{ "--c": e.color }}
-                onClick={() => toggle(hiddenEmployees, setHiddenEmployees, e.id)}
-              >
-                <span className="chip-dot" />
-                {e.name}
-              </button>
-            ))}
-            {canEdit && (
-              <button className="chip ghost" onClick={() => setModal({ kind: "people" })}>
-                Manage
-              </button>
-            )}
-          </div>
+  <button
+    className={"chip" + (hiddenEmployees.length === 0 ? " active" : "")}
+    onClick={() => setHiddenEmployees([])}
+  >
+    All
+  </button>
 
+  {activeEmployees.map((e) => (
+    <button
+      key={e.id}
+      className={"chip" + (hiddenEmployees.includes(e.id) ? " off" : "")}
+      style={{ "--c": e.color }}
+      onClick={() => toggle(hiddenEmployees, setHiddenEmployees, e.id)}
+    >
+      <span className="chip-dot" />
+      {e.name}
+    </button>
+  ))}
+  {canEdit && (
+    <button className="chip ghost" onClick={() => setModal({ kind: "people" })}>
+      Manage
+    </button>
+  )}
+</div>
+<div className="filter-heading">LEAVE TYPES</div>
           <div className="chips">
             {hiddenTypes.length > 0 && (
               <button className="chip" onClick={() => setHiddenTypes([])}>

@@ -1658,3 +1658,147 @@ body {
     font-size: 0.49rem;
   }
 }
+
+/* ===== Refined Calendar Controls ===== */
+
+.cal-head {
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.cal-head h1 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+
+.cal-head button.cal-nav {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: initial;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.seg {
+  padding: 4px;
+  gap: 4px;
+  border-radius: 13px;
+  background: var(--input);
+  border-color: var(--border);
+}
+
+.seg button {
+  padding: 9px 6px;
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.seg button.on {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #fff;
+  box-shadow: 0 3px 10px var(--glow);
+}
+
+@media (hover: hover) {
+  .cal-head button.cal-nav:hover {
+    background: var(--surface-3);
+    border-color: var(--accent);
+  }
+
+  .seg button:not(.on):hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+}
+
+
+/* ===== Premium Filter Chips ===== */
+
+.chips {
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 14px;
+}
+
+.chip {
+  min-height: 34px;
+  padding: 7px 13px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+/* Active employee filters */
+.chip:not(.off):not(.ghost) {
+  border-color: color-mix(in srgb, var(--c, var(--accent)) 45%, var(--border));
+}
+
+/* Hidden employees */
+.chip.off {
+  opacity: 0.42;
+  background: transparent;
+}
+
+/* Employee colour indicator */
+.chip-dot {
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  box-shadow: 0 0 6px color-mix(in srgb, var(--c, var(--muted)) 35%, transparent);
+}
+
+/* All button */
+.chip.active {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: white;
+  border-color: transparent;
+  box-shadow: 0 3px 10px var(--glow);
+}
+
+/* Manage button */
+.chip.ghost {
+  margin-left: 4px;
+  border-style: dashed;
+  color: var(--muted);
+}
+
+/* Hover effects */
+@media (hover: hover) {
+  .chip:not(.off):hover {
+    transform: translateY(-1px);
+    border-color: var(--accent);
+  }
+
+  .chip.off:hover {
+    opacity: 0.75;
+  }
+}
+
+
+/* ===== Filter Section Labels ===== */
+
+.filter-heading {
+  margin: 18px 0 9px;
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+/* Keep filter rows visually organised */
+.filter-heading + .chips {
+  margin-bottom: 12px;
+}
