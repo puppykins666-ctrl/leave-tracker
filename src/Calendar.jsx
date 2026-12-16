@@ -3,6 +3,7 @@ import { toKey, parseKey } from "./helpers";
 import { Wreath } from "./Festive";
 import { NotebookPen } from "lucide-react";
 import { Siren } from "lucide-react";
+import { TypeIcon } from "./icons";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
   Palmtree,
@@ -28,7 +29,6 @@ const ICONS = {
 
 const SHORT = { sick: "Sick", emergency: "Emerg." };
 const labelFor = (type) => SHORT[type] || cap(type);
-const iconFor = (type) => ICONS[type] || ICONS.other;
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 function shift(key, days) {
@@ -70,7 +70,7 @@ function tileStyle(entries) {
 
 export default function Calendar({
   year, month, todayKey, picked, onChoose, onOpen, onMonth, dir, onTouchStart, onTouchEnd,
-  leaveOn, pendingOn, holidays, noteDates, canEdit, festive,
+    leaveOn, pendingOn, holidays, noteDates, canEdit, festive, onYear, typeIcons,
 }) {
   const [view, setView] = useState("month");
 
@@ -127,7 +127,7 @@ export default function Calendar({
 
         {lead && (
           <div className="tlabel">
-            {iconFor(lead.type)}
+            <TypeIcon type={lead.type} icons={typeIcons} />
                        <span>{labelFor(lead.type)}</span>
             {entries.length > 1 ? (
               <em>+{entries.length - 1}</em>
@@ -164,7 +164,7 @@ export default function Calendar({
           )}
           {entries.map((e) => (
             <span key={e.id} className="pill" style={{ background: e.employee.color }}>
-              {iconFor(e.type)} {e.employee.name} · {cap(e.type)}
+              <TypeIcon type={e.type} icons={typeIcons} /> {e.employee.name} · {cap(e.type)}
               {e.portion !== "full" && ` (${e.portion.toUpperCase()})`}
             </span>
           ))}
@@ -208,12 +208,13 @@ export default function Calendar({
   </button>
 </div>
 
-      <div className="seg">
+       <div className="seg">
         {[["month", "Month"], ["week", "Week"], ["agenda", "Agenda"]].map(([id, label]) => (
           <button key={id} className={view === id ? "on" : ""} onClick={() => setView(id)}>
             {label}
           </button>
         ))}
+        <button onClick={onYear}>Year</button>
       </div>
 
       <div

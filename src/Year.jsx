@@ -37,7 +37,10 @@ export default function Year({
             <strong>{year}</strong>
             <button onClick={() => onYearChange(1)}>›</button>
           </div>
-          <button className="year-close" onClick={onClose}>Close</button>
+                    <div className="year-actions">
+            <button className="year-close" onClick={() => window.print()}>Print</button>
+            <button className="year-close" onClick={onClose}>Close</button>
+          </div>
         </div>
 
         <div className="year-legend">

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { supabase } from "./supabase";
+import PasswordField from "./PasswordField";
 
 export default function ResetPassword({ onDone }) {
   const [password, setPassword] = useState("");
@@ -22,8 +23,13 @@ export default function ResetPassword({ onDone }) {
       <h1>Choose a new password</h1>
 
       <div className="field">
-        <label>New password (6+ characters)</label>
-        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+              <PasswordField label="New password (6+ characters)" value={password} onChange={setPassword} />
+      <PasswordField
+        label="Type it again"
+        value={again}
+        onChange={setAgain}
+        onEnter={() => password.length >= 6 && save()}
+      />
       </div>
       <div className="field">
         <label>Type it again</label>

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { supabase } from "./supabase";
+import PasswordField from "./PasswordField"
 
 export default function Auth() {
   const [mode, setMode] = useState("signin"); // "signin", "signup" or "forgot"
@@ -53,15 +54,7 @@ export default function Auth() {
       </div>
 
       {mode !== "forgot" && (
-        <div className="field">
-          <label>Password (6+ characters)</label>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && submit()}
-          />
-        </div>
+                <PasswordField label="Password (6+ characters)" value={password} onChange={setPassword} onEnter={submit} />
       )}
 
       {message && <p className="preview warn">{message}</p>}

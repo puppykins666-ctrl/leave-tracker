@@ -169,10 +169,10 @@ function LeaveForm({ employees, holidays, types, defaultDate, initial, mode, onS
 }
 
 /* ---------- Form: add person ---------- */
-function PersonForm({ count, onSave, onClose }) {
-  const [name, setName] = useState("");
-  const [color, setColor] = useState(PALETTE[count % PALETTE.length]);
-  const [daysOff, setDaysOff] = useState([0, 6]);
+function PersonForm({ count, initial, onSave, onClose }) {
+  const [name, setName] = useState(initial?.name ?? "");
+  const [color, setColor] = useState(initial?.color ?? PALETTE[count % PALETTE.length]);
+  const [daysOff, setDaysOff] = useState(initial?.daysOff ?? [0, 6]);
 
   function toggleDay(d) {
     setDaysOff(daysOff.includes(d) ? daysOff.filter((x) => x !== d) : [...daysOff, d]);
@@ -180,7 +180,7 @@ function PersonForm({ count, onSave, onClose }) {
 
   return (
     <>
-      <h2>Add person</h2>
+      <h2>{initial ? "Edit person" : "Add person"}</h2>
 
       <div className="field">
         <label>Name</label>
@@ -194,7 +194,6 @@ function PersonForm({ count, onSave, onClose }) {
 
       <div className="field">
         <label>Regular days off</label>
-        <div className="filter-heading">EMPLOYEES</div>
         <div className="chips">
           {DAY_NAMES.map((n, d) => (
             <button
@@ -214,7 +213,7 @@ function PersonForm({ count, onSave, onClose }) {
         disabled={!name.trim()}
         onClick={() => onSave({ name: name.trim(), color, daysOff })}
       >
-        Save person
+        {initial ? "Save changes" : "Save person"}
       </button>
       <button className="close" onClick={onClose}>Cancel</button>
     </>
@@ -332,6 +331,7 @@ export default function App({ workspace, role, userId }) {
   const [notes, setNotes] = useState({});
   const [dayNotes, setDayNotes] = useState([]);
   const [typeDefaults, setTypeDefaults] = useState({});
+  const [typeIcons, setTypeIcons] = useState({});
   const [country, setCountry] = useState("");
   const [holidaysManual, setHolidaysManual] = useState([]);
   const [holidaysRemoved, setHolidaysRemoved] = useState([]);
@@ -350,7 +350,7 @@ export default function App({ workspace, role, userId }) {
       const [emps, lv, types, hol, ws, nts] = await Promise.all([
         supabase.from("employees").select("*").eq("workspace_id", wsId).order("name"),
         supabase.from("leave").select("*").eq("workspace_id", wsId),
-        supabase.from("leave_types").select("name, default_days").eq("workspace_id", wsId).order("name"),
+        supabase.from("leave_types").select("name, default_days, icon").eq("workspace_id", wsId).order("name"),
         supabase.from("holidays").select("*").eq("workspace_id", wsId),
         supabase.from("workspaces").select("country").eq("id", wsId).single(),
         canEdit
@@ -374,6 +374,8 @@ export default function App({ workspace, role, userId }) {
           types.data.filter((t) => t.default_days != null).map((t) => [t.name, Number(t.default_days)])
         )
       );
+   
+      setTypeIcons(Object.fromEntries(types.data.filter((t) => t.icon).map((t) => [t.name, t.icon])));
       setHolidaysManual(hol.data.filter((h) => h.kind === "manual").map((h) => ({ date: h.date, name: h.name })));
       setHolidaysRemoved(hol.data.filter((h) => h.kind === "removed").map((h) => h.date));
       setCountry(ws.data.country || "");
@@ -454,6 +456,16 @@ export default function App({ workspace, role, userId }) {
     if (error) return setError(error.message);
     setEmployees((prev) => [...prev, toEmployee(row)]);
     setModal(null);
+  }
+
+    async function updateEmployee(id, data) {
+    const { error } = await supabase
+      .from("employees")
+      .update({ name: data.name, color: data.color, days_off: data.daysOff })
+      .eq("id", id);
+    if (error) return setError(error.message);
+    setEmployees((prev) => prev.map((e) => (e.id === id ? { ...e, ...data } : e)));
+    setModal({ kind: "people" });
   }
 
   async function deleteEmployee(id) {
@@ -648,7 +660,16 @@ export default function App({ workspace, role, userId }) {
       return next;
     });
   }
-
+ 
+  async function setTypeIcon(name, icon) {
+    const { error } = await supabase
+      .from("leave_types")
+      .update({ icon })
+      .eq("workspace_id", wsId)
+      .eq("name", name);
+    if (error) return setError(error.message);
+    setTypeIcons((prev) => ({ ...prev, [name]: icon }));
+  }
   async function setAllowance(empId, type, value) {
     const emp = employees.find((e) => e.id === empId);
     const next = { ...emp.allowances };
@@ -854,7 +875,9 @@ export default function App({ workspace, role, userId }) {
             pendingOn={rq.pendingOn}
             holidays={holidayMap}
             noteDates={noteDates}
+            typeIcons={typeIcons}
             canEdit={canEdit}
+                        onYear={() => setOverview(true)}
           
             festive={theme.festive}
                         onOpen={(key) => {
@@ -1036,11 +1059,12 @@ export default function App({ workspace, role, userId }) {
                 onClose={() => setModal(null)}
               />
             )}
-            {modal.kind === "person" && (
+                       {modal.kind === "person" && (
               <PersonForm
                 count={employees.length}
-                onSave={addEmployee}
-                onClose={() => setModal(null)}
+                initial={modal.editing}
+                onSave={(data) => (modal.editing ? updateEmployee(modal.editing.id, data) : addEmployee(data))}
+                onClose={() => setModal(modal.editing ? { kind: "people" } : null)}
               />
             )}
             {modal.kind === "holidays" && (
@@ -1082,6 +1106,7 @@ export default function App({ workspace, role, userId }) {
                 onArchive={archiveEmployee}
                 onRestore={restoreEmployee}
                 onClose={() => setModal(null)}
+                                onEdit={(e) => setModal({ kind: "person", editing: e })}
               />
             )}
             {modal.kind === "members" && (
@@ -1091,6 +1116,8 @@ export default function App({ workspace, role, userId }) {
               <Types
                 types={leaveTypes}
                 leave={leave}
+                icons={typeIcons}
+                onSetIcon={setTypeIcon}
                 defaults={typeDefaults}
                 onAdd={addType}
                 onRemove={removeType}

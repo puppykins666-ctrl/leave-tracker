@@ -3,7 +3,7 @@ import { supabase } from "./supabase";
 
 export default function People({
   workspaceId, isOwner, employees, leave,
-  onDelete, onLink, onUnlink, onArchive, onRestore, onClose,
+  onDelete, onLink, onUnlink, onArchive, onRestore, onClose, onEdit,
 }) {
   const [confirmId, setConfirmId] = useState(null);
   const [linkId, setLinkId] = useState(null);
@@ -74,7 +74,7 @@ export default function People({
               <strong>{e.name}</strong>
               <div className="muted">
                 {confirming
-                  ? `Deleting also erases their ${entries(countOf(e.id))} and removes them from the stats. For someone who left, use Archive instead. Sure?`
+                  ? `Deleting also erases their ${entries(countOf(e.id))} and removes them from the stats. For someone who left, use Archive instead. Are you sure?`
                   : entries(countOf(e.id))}
               </div>
 
@@ -122,6 +122,7 @@ export default function People({
                           Link
                         </button>
                       ))}
+                                          <button className="delete" onClick={() => onEdit(e)}>Edit</button>
                     <button className="delete" onClick={() => onArchive(e.id)}>Archive</button>
                     {removeButtons(e)}
                   </>
@@ -131,8 +132,7 @@ export default function People({
           </div>
         );
       })}
-
-      {archived.length > 0 && (
+                   {archived.length > 0 && (
         <>
           <h3 className="subhead">Archived (past staff)</h3>
           {archived.map((e) => (

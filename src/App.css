@@ -1802,3 +1802,116 @@ body {
 .filter-heading + .chips {
   margin-bottom: 12px;
 }
+
+.year-actions {
+  display: flex;
+  gap: 8px;
+}
+
+@media print {
+  @page {
+    size: landscape;
+    margin: 10mm;
+  }
+
+  html, body {
+    background: #fff !important;
+  }
+
+  .app > :not(.year-view) {
+    display: none !important;
+  }
+
+  .app {
+    padding: 0;
+    max-width: none;
+  }
+
+  .year-view {
+    position: static;
+    overflow: visible;
+    padding: 0;
+    background: #fff;
+    color: #111;
+    --surface-2: #f1f1f4;
+    --input: #fff;
+    --text: #111;
+    --muted: #555;
+    --border: #ccc;
+    --danger: #b91c1c;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .year-actions,
+  .year-top .year-nav button {
+    display: none;
+  }
+
+  .year-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .ymonth {
+    break-inside: avoid;
+    border: 1px solid #ccc;
+  }
+}
+
+.icon-btn {
+  width: 38px;
+  height: 38px;
+  align-self: flex-start;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-3);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.icon-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  padding: 10px 0;
+}
+
+.icon-opt {
+  height: 42px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--input);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.icon-opt.on {
+  border-color: var(--accent);
+  background: var(--surface-3);
+}
+
+.pw {
+  position: relative;
+}
+
+.pw input {
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 64px;
+}
+
+.pw-toggle {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: var(--accent);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
