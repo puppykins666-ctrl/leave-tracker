@@ -18,7 +18,7 @@ export function AppBar({ name, unread, onBell }) {
       <div className="brand">
         <span className="brand-mark">{icons.calendar}</span>
         <div>
-          <div className="brand-name">Leave<span>Tracker</span></div>
+          <div className="brand-name">Leave<span>Hub</span></div>
           <div className="brand-sub">{name}</div>
         </div>
       </div>

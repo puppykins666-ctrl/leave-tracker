@@ -15,7 +15,7 @@ export default function Waiting({ email, onRefresh, onCreate, onSignOut }) {
       </p>
 
       <p className="preview">
-        If you work for a business that uses Leave Tracker, ask your manager to add this email
+        If you work for a business that uses Leave Hub, ask your manager to add this email
         under Members. This screen will update on its own once they do.
       </p>
 
