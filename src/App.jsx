@@ -17,6 +17,8 @@ import Profile from "./Profile";
 import TabBar, { AppBar } from "./TabBar";
 import Sidebar, { TopBar } from "./Sidebar";
 import DayPanel from "./DayPanel";
+import NotesSummary from "./NotesSummary";
+import NameForm from "./NameForm";
 import useIsDesktop from "./useIsDesktop";
 import Calendar from "./Calendar";
 import { Garland, Wreath } from "./Festive";
@@ -300,7 +302,7 @@ function HolidaysPanel({
 }
 
 /* ---------- Main app ---------- */
-export default function App({ workspace, role, userId, switcher, onSignOut }) {
+export default function App({ workspace, role, userId, switcher, onSignOut, displayName, savedName, onSaveName }) {
   const canEdit = role === "owner" || role === "admin";
   const isOwner = role === "owner";
   const isStaff = role === "staff";
@@ -871,7 +873,7 @@ export default function App({ workspace, role, userId, switcher, onSignOut }) {
       )}
 
       {isDesktop ? (
-                <TopBar workspaceName={workspace.name} switcher={switcher} role={role} unread={rq.unread} onBell={() => setModal({ kind: "alerts" })} onSignOut={onSignOut} />
+                       <TopBar workspaceName={workspace.name} switcher={switcher} displayName={displayName} role={role} unread={rq.unread} onBell={() => setModal({ kind: "alerts" })} onUser={() => setModal({ kind: "name" })} onSignOut={onSignOut} />
       ) : (
         <AppBar name={workspace.name} unread={rq.unread} onBell={() => setModal({ kind: "alerts" })} />
       )}
@@ -900,9 +902,30 @@ export default function App({ workspace, role, userId, switcher, onSignOut }) {
       )}
 
       {tab === "requests" && <div className="panel">{renderRequests(() => setTab("home"))}</div>}
+      
+      {tab === "notes" && canEdit && (
+        <div className="panel">
+          <NotesSummary
+            year={year}
+            onYearChange={(delta) => setYear(year + delta)}
+            leave={leave}
+            notes={notes}
+            dayNotes={dayNotes}
+            employees={employees}
+            onJump={(key) => {
+              choose(key);
+              setTab("calendar");
+            }}
+                        onBack={() => setTab(isDesktop ? "home" : "profile")}
+          />
+        </div>
+      )}
 
       {tab === "profile" && (
-        <Profile
+               <Profile
+          displayName={displayName}
+          onName={() => setModal({ kind: "name" })}
+          onNotes={() => setTab("notes")}
           workspaceName={workspace.name}
           role={role}
           canEdit={canEdit}
@@ -924,7 +947,7 @@ export default function App({ workspace, role, userId, switcher, onSignOut }) {
             </p>
           )}
 
-          <div className="actions">
+                    <div className="actions">
             {canEdit && (
               <button className="primary" onClick={() => setModal({ kind: "leave", date: picked })}>
                 + Leave
@@ -1016,7 +1039,7 @@ export default function App({ workspace, role, userId, switcher, onSignOut }) {
       )}
 
       {!isDesktop && (
-        <TabBar tab={tab} onChange={setTab} showRequests={canEdit || isStaff} pending={rq.pendingCount} />
+                <TabBar tab={tab === "notes" ? "profile" : tab} onChange={setTab} showRequests={canEdit || isStaff} pending={rq.pendingCount} />
       )}
 
       {/* Day popup */}
@@ -1190,6 +1213,18 @@ export default function App({ workspace, role, userId, switcher, onSignOut }) {
                 defaults={typeDefaults}
                 onSet={setAllowance}
                 onClose={() => setModal({ kind: "types" })}
+              />
+            )}
+                        {modal.kind === "name" && (
+              <NameForm
+                initial={savedName}
+                onSave={async (n) => {
+                  const err = await onSaveName(n);
+                  if (err) return err;
+                  setModal(null);
+                  return null;
+                }}
+                onClose={() => setModal(null)}
               />
             )}
             {modal.kind === "theme" && (

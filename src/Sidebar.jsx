@@ -1,4 +1,6 @@
-import { Home, CalendarDays, ClipboardList, Users, PieChart, Settings, Bell, Palette, LogOut } from "lucide-react";
+import {
+  Home, CalendarDays, ClipboardList, Users, PieChart, Settings, Bell, Palette, LogOut, NotebookPen,
+} from "lucide-react";
 
 export default function Sidebar({
   tab, onChange, showRequests, pending, canEdit,
@@ -28,6 +30,7 @@ export default function Sidebar({
         {showRequests &&
           item("requests", "Requests", ClipboardList, tab === "requests", () => onChange("requests"), pending)}
         {canEdit && item("team", "Team", Users, false, onTeam)}
+        {canEdit && item("notes", "Notes", NotebookPen, tab === "notes", () => onChange("notes"))}
         {item("year", "Year Overview", PieChart, false, onYear)}
         {item("settings", "Settings", Settings, tab === "profile", () => onChange("profile"))}
       </nav>
@@ -40,7 +43,18 @@ export default function Sidebar({
   );
 }
 
-export function TopBar({ workspaceName, switcher, role, unread, onBell, onSignOut }) {
+const initialsOf = (name) =>
+  (name || "")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase() || "?";
+
+export function TopBar({
+  workspaceName, switcher, displayName, role, unread, onBell, onUser, onSignOut,
+}) {
   return (
     <div className="topbar">
       {switcher || <div className="top-ws">{workspaceName}</div>}
@@ -49,12 +63,13 @@ export function TopBar({ workspaceName, switcher, role, unread, onBell, onSignOu
           <Bell />
           {unread > 0 && <span className="badge-dot">{unread}</span>}
         </button>
-        <div className="top-user">
-          <div className="avatar" style={{ background: "var(--accent)" }}>
-            {(role || "?").slice(0, 1).toUpperCase()}
+        <button className="top-user" onClick={onUser} title="Edit your name">
+          <div className="avatar" style={{ background: "var(--accent)" }}>{initialsOf(displayName)}</div>
+          <div className="top-who">
+            <div className="top-name">{displayName}</div>
+            <div className="top-role">{role}</div>
           </div>
-          <div className="top-role">{role}</div>
-        </div>
+        </button>
         {onSignOut && (
           <button className="top-out" onClick={onSignOut} aria-label="Sign out" title="Sign out">
             <LogOut size={18} />

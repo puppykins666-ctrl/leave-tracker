@@ -1,8 +1,20 @@
-export default function Profile({ workspaceName, role, canEdit, isOwner, unread, onOpen, onYear }) {
+const initialsOf = (name) =>
+  (name || "")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase() || "?";
+
+export default function Profile({
+  workspaceName, role, canEdit, isOwner, unread, displayName, onOpen, onYear, onName, onNotes,
+}) {
   const items = [
     ["Alerts" + (unread > 0 ? ` (${unread})` : ""), () => onOpen("alerts")],
     ["Statistics", () => onOpen("stats")],
     ["Year overview", onYear],
+    ...(canEdit ? [["Notes summary", onNotes]] : []),
     ["Public holidays", () => onOpen("holidays")],
     ["Theme", () => onOpen("theme")],
     ...(canEdit ? [["Manage people", () => onOpen("people")], ["Leave types and limits", () => onOpen("types")]] : []),
@@ -12,8 +24,14 @@ export default function Profile({ workspaceName, role, canEdit, isOwner, unread,
   return (
     <>
       <div className="card">
-        <strong>{workspaceName}</strong>
-        <div className="muted">You are signed in as {role}</div>
+        <div className="pn-person">
+          <div className="avatar" style={{ background: "var(--accent)" }}>{initialsOf(displayName)}</div>
+          <div className="entry-body">
+            <strong>{displayName}</strong>
+            <div className="muted">Signed in as {role} · {workspaceName}</div>
+          </div>
+          <button className="link" onClick={onName}>Edit name</button>
+        </div>
       </div>
 
       <div className="menu">

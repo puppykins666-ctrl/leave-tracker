@@ -2430,3 +2430,40 @@ body {
     border-color: var(--accent);
   }
 }
+
+/* ===== Top bar name chip ===== */
+button.top-user {
+  background: none;
+  border: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  padding: 0;
+  font: inherit;
+}
+
+.top-name {
+  font-weight: 600;
+  font-size: 0.9rem;
+  line-height: 1.2;
+}
+
+.top-who .top-role {
+  line-height: 1.2;
+}
+
+/* ===== Calendar tab: space above the action buttons ===== */
+.actions {
+  margin-top: 16px;
+}
+
+.app.desktop .actions {
+  margin-top: 22px;
+  gap: 12px;
+}
+
+.app.desktop .actions button {
+  flex: 0 0 auto;
+  width: auto;
+  padding: 12px 32px;
+}

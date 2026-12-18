@@ -16,6 +16,7 @@ export default function Root() {
   const [creating, setCreating] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [recovering, setRecovering] = useState(false);
+  const [displayName, setDisplayName] = useState("");
   const isDesktop = useIsDesktop();
 
   useEffect(() => {
@@ -42,8 +43,33 @@ export default function Root() {
     else setMemberships(null);
   }, [userId]);
 
+  // Your own display name (ignored quietly if the table isn't there yet)
+  useEffect(() => {
+    if (!userId) {
+      setDisplayName("");
+      return;
+    }
+    supabase
+      .from("profiles")
+      .select("display_name")
+      .eq("user_id", userId)
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (!error && data) setDisplayName(data.display_name || "");
+      });
+  }, [userId]);
+
   // Alerts and pending requests across every business (must run before any early return)
   const counts = useWorkspaceAlerts(userId, memberships);
+
+  async function saveName(name) {
+    const { error } = await supabase
+      .from("profiles")
+      .upsert({ user_id: userId, display_name: name }, { onConflict: "user_id" });
+    if (error) return error.message;
+    setDisplayName(name);
+    return null;
+  }
 
   async function afterCreate(id) {
     localStorage.setItem("lt-workspace", id);
@@ -86,6 +112,7 @@ export default function Root() {
   }
 
   const current = memberships.find((m) => m.workspaces.id === currentId) || memberships[0];
+  const shownName = displayName || (session.user.email || "").split("@")[0];
 
   const switcher = (
     <WorkspaceSwitcher
@@ -112,6 +139,9 @@ export default function Root() {
         userId={session.user.id}
         switcher={isDesktop ? switcher : null}
         onSignOut={() => supabase.auth.signOut()}
+        displayName={shownName}
+        savedName={displayName}
+        onSaveName={saveName}
       />
     </>
   );
