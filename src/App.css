@@ -1915,3 +1915,382 @@ body {
   font-size: 0.85rem;
   cursor: pointer;
 }
+
+/* ===== Desktop shell ===== */
+.app.desktop {
+  max-width: none;
+  margin: 0 0 0 250px;
+  padding: 20px 32px 40px;
+}
+
+.app.desktop > *:not(.sidebar):not(.topbar):not(.overlay):not(.year-view):not(.toast):not(.garland) {
+  max-width: 1200px;
+}
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 250px;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 14px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+}
+
+.side-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 6px 24px;
+}
+
+.side-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.side-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: none;
+  border-radius: 12px;
+  background: none;
+  color: var(--text);
+  font-size: 0.95rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.side-item.active {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #fff;
+  box-shadow: 0 4px 14px var(--glow);
+}
+
+.side-item .badge {
+  margin-left: auto;
+}
+
+@media (hover: hover) {
+  .side-item:not(.active):hover {
+    background: var(--surface-2);
+  }
+}
+
+.side-theme {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.top-ws {
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  font-weight: 600;
+}
+
+.top-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.top-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.top-role {
+  text-transform: capitalize;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* Calendar tiles on wide screens */
+.app.desktop {
+  padding-bottom: 40px;
+}
+
+.app.desktop .grid {
+  gap: 8px;
+}
+
+.app.desktop .grid .cell.tcell {
+  aspect-ratio: auto;
+  height: 104px;
+}
+
+.app.desktop .sheet {
+  border-radius: 20px;
+  margin-bottom: auto;
+  margin-top: auto;
+}
+
+.app.desktop .overlay {
+  align-items: center;
+}
+
+@media print {
+  .sidebar,
+  .topbar {
+    display: none !important;
+  }
+}
+
+/* ===== Desktop dashboard ===== */
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.stat-ic {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.home-cols {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.app.desktop .stats-grid {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.app.desktop .stat {
+  padding: 20px;
+}
+
+.app.desktop .home-cols {
+  grid-template-columns: 3fr 2fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.app.desktop .home-primary {
+  width: auto;
+  padding: 12px 28px;
+}
+
+/* Fix the tall first row: blank cells before the 1st of the month */
+.app.desktop .grid .cell.empty {
+  aspect-ratio: auto;
+  height: 0;
+  min-height: 0;
+}
+
+/* ===== Desktop day panel ===== */
+.app.desktop.with-panel {
+  padding-right: 400px;
+}
+
+.day-side {
+  position: fixed;
+  top: 84px;
+  right: 24px;
+  width: 340px;
+  max-height: calc(100vh - 108px);
+  overflow-y: auto;
+  z-index: 5;
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+}
+
+.ds-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.ds-head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.ds-icon {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--surface-3);
+  color: var(--accent);
+}
+
+.ds-entry {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.ds-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.ds-actions .delete {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ds-sub {
+  margin: 18px 0 4px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+@media print {
+  .day-side {
+    display: none !important;
+  }
+}
+
+/* ===== Dashboard calendar block ===== */
+.home-cal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 16px;
+  margin-bottom: 18px;
+}
+
+.app.desktop .home-cal .grid .cell.tcell {
+  height: 88px;
+}
+
+/* ===== Calendar header: Today button, one row on desktop ===== */
+.cal-head button.cal-today {
+  display: none;
+}
+
+.app.desktop .cal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.app.desktop .cal-head {
+  flex: 1;
+  margin: 0;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.app.desktop .cal-head h1 {
+  order: -1;
+  margin-right: auto;
+  font-size: 1.5rem;
+}
+
+.app.desktop .cal-head button.cal-nav {
+  order: 0;
+}
+
+.app.desktop .cal-head button.cal-today {
+  order: 1;
+  display: block;
+  width: auto;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.app.desktop .cal-head button.cal-nav:last-child {
+  order: 2;
+}
+
+.app.desktop .cal-top .seg {
+  width: auto;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.app.desktop .cal-top .seg button {
+  flex: none;
+  padding: 9px 20px;
+}
+
+/* ===== Recent activity + responsive dashboard columns ===== */
+.act-ic {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+
+.act-ic.green { background: rgba(52, 211, 153, 0.18); color: var(--ok); }
+.act-ic.amber { background: rgba(251, 191, 36, 0.18); color: var(--warn); }
+.act-ic.red { background: rgba(248, 113, 113, 0.18); color: var(--danger); }
+.act-ic.grey { background: var(--surface-3); color: var(--muted); }
+
+/* Wide screens: three cards in a row. Narrower: fewer columns. */
+.app.desktop .home-cols {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+@media (max-width: 1699px) {
+  .app.desktop .home-cols {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 1299px) {
+  .app.desktop .home-cols {
+    grid-template-columns: 1fr;
+  }
+
+  .app.desktop .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

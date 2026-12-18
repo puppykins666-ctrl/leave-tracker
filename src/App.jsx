@@ -15,6 +15,9 @@ import useRequests from "./useRequests";
 import Home from "./Home";
 import Profile from "./Profile";
 import TabBar, { AppBar } from "./TabBar";
+import Sidebar, { TopBar } from "./Sidebar";
+import DayPanel from "./DayPanel";
+import useIsDesktop from "./useIsDesktop";
 import Calendar from "./Calendar";
 import { Garland, Wreath } from "./Festive";
 import { loadTheme, applyTheme } from "./themeStore";
@@ -312,10 +315,11 @@ export default function App({ workspace, role, userId }) {
   const [modal, setModal] = useState(null);
   const [overview, setOverview] = useState(false);
   const [tab, setTab] = useState("home");
-    const [picked, setPicked] = useState(todayKey);
+  const [picked, setPicked] = useState(todayKey);
   const [dir, setDir] = useState("");
   const [touchStart, setTouchStart] = useState(null);
   const [theme, setTheme] = useState(loadTheme);
+  const isDesktop = useIsDesktop();
 
   function changeTheme(t) {
     setTheme(t);
@@ -374,7 +378,7 @@ export default function App({ workspace, role, userId }) {
           types.data.filter((t) => t.default_days != null).map((t) => [t.name, Number(t.default_days)])
         )
       );
-   
+
       setTypeIcons(Object.fromEntries(types.data.filter((t) => t.icon).map((t) => [t.name, t.icon])));
       setHolidaysManual(hol.data.filter((h) => h.kind === "manual").map((h) => ({ date: h.date, name: h.name })));
       setHolidaysRemoved(hol.data.filter((h) => h.kind === "removed").map((h) => h.date));
@@ -458,7 +462,7 @@ export default function App({ workspace, role, userId }) {
     setModal(null);
   }
 
-    async function updateEmployee(id, data) {
+  async function updateEmployee(id, data) {
     const { error } = await supabase
       .from("employees")
       .update({ name: data.name, color: data.color, days_off: data.daysOff })
@@ -660,7 +664,7 @@ export default function App({ workspace, role, userId }) {
       return next;
     });
   }
- 
+
   async function setTypeIcon(name, icon) {
     const { error } = await supabase
       .from("leave_types")
@@ -670,6 +674,7 @@ export default function App({ workspace, role, userId }) {
     if (error) return setError(error.message);
     setTypeIcons((prev) => ({ ...prev, [name]: icon }));
   }
+
   async function setAllowance(empId, type, value) {
     const emp = employees.find((e) => e.id === empId);
     const next = { ...emp.allowances };
@@ -764,7 +769,7 @@ export default function App({ workspace, role, userId }) {
     setLeave, setNotes, setError, setModal,
   });
 
-    function choose(key) {
+  function choose(key) {
     const d = parseKey(key);
     setYear(d.getFullYear());
     setMonth(d.getMonth());
@@ -773,7 +778,7 @@ export default function App({ workspace, role, userId }) {
 
   function pickDay(key) {
     choose(key);
-    setTab("calendar");
+    if (!isDesktop) setTab("calendar");
   }
 
   const renderRequests = (onClose) => (
@@ -807,8 +812,51 @@ export default function App({ workspace, role, userId }) {
     );
   }
 
+  // One calendar, used on the Calendar tab and (on desktop) inside the Dashboard
+  const calendarEl = (
+    <Calendar
+      year={year}
+      month={month}
+      todayKey={todayKey}
+      picked={picked}
+      onChoose={choose}
+      onMonth={changeMonth}
+      dir={dir}
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
+      leaveOn={leaveOn}
+      pendingOn={rq.pendingOn}
+      holidays={holidayMap}
+      noteDates={noteDates}
+      typeIcons={typeIcons}
+      canEdit={canEdit}
+      onYear={() => setOverview(true)}
+      festive={theme.festive}
+      onOpen={(key) => {
+        choose(key);
+        if (!isDesktop) setSelected(key);
+      }}
+    />
+  );
+
+  const showPanel = isDesktop && (tab === "calendar" || tab === "home");
+
   return (
-    <div className="app">
+    <div className={"app" + (isDesktop ? " desktop" : "") + (showPanel ? " with-panel" : "")}>
+      {isDesktop && (
+        <Sidebar
+          tab={tab}
+          onChange={setTab}
+          showRequests={canEdit || isStaff}
+          pending={rq.pendingCount}
+          canEdit={canEdit}
+          onTeam={() => setModal({ kind: "people" })}
+          onYear={() => setOverview(true)}
+          onTheme={() => setModal({ kind: "theme" })}
+          themeName={theme.festive ? "Christmas" : theme.mode === "light" ? "Light Theme" : "Dark Theme"}
+        />
+      )}
+
       {theme.festive && (
         <>
           <Garland side="left" />
@@ -822,7 +870,11 @@ export default function App({ workspace, role, userId }) {
         </p>
       )}
 
-      <AppBar name={workspace.name} unread={rq.unread} onBell={() => setModal({ kind: "alerts" })} />
+      {isDesktop ? (
+        <TopBar workspaceName={workspace.name} role={role} unread={rq.unread} onBell={() => setModal({ kind: "alerts" })} />
+      ) : (
+        <AppBar name={workspace.name} unread={rq.unread} onBell={() => setModal({ kind: "alerts" })} />
+      )}
 
       {tab === "home" && (
         <Home
@@ -833,6 +885,8 @@ export default function App({ workspace, role, userId }) {
           todayKey={todayKey}
           limitFor={limitFor}
           pendingCount={rq.pendingCount}
+          calendar={isDesktop ? calendarEl : null}
+                    requests={rq.requests}
           primary={
             canRequest
               ? { label: "Request leave", run: () => setModal({ kind: "request", date: todayKey }) }
@@ -859,32 +913,9 @@ export default function App({ workspace, role, userId }) {
         />
       )}
 
-            {tab === "calendar" && (
+      {tab === "calendar" && (
         <>
-          <Calendar
-            year={year}
-            month={month}
-            todayKey={todayKey}
-            picked={picked}
-            onChoose={choose}
-            onMonth={changeMonth}
-            dir={dir}
-            onTouchStart={onTouchStart}
-            onTouchEnd={onTouchEnd}
-            leaveOn={leaveOn}
-            pendingOn={rq.pendingOn}
-            holidays={holidayMap}
-            noteDates={noteDates}
-            typeIcons={typeIcons}
-            canEdit={canEdit}
-                        onYear={() => setOverview(true)}
-          
-            festive={theme.festive}
-                        onOpen={(key) => {
-              choose(key);
-              setSelected(key);
-            }}
-          />
+          {calendarEl}
 
           {!canEdit && !isStaff && <p className="muted">View only</p>}
           {(isStaff || role === "admin") && !myEmployee && (
@@ -910,33 +941,34 @@ export default function App({ workspace, role, userId }) {
               </button>
             )}
           </div>
-<div className="filter-heading">EMPLOYEES</div>
-          <div className="chips">
-  <button
-    className={"chip" + (hiddenEmployees.length === 0 ? " active" : "")}
-    onClick={() => setHiddenEmployees([])}
-  >
-    All
-  </button>
 
-  {activeEmployees.map((e) => (
-    <button
-      key={e.id}
-      className={"chip" + (hiddenEmployees.includes(e.id) ? " off" : "")}
-      style={{ "--c": e.color }}
-      onClick={() => toggle(hiddenEmployees, setHiddenEmployees, e.id)}
-    >
-      <span className="chip-dot" />
-      {e.name}
-    </button>
-  ))}
-  {canEdit && (
-    <button className="chip ghost" onClick={() => setModal({ kind: "people" })}>
-      Manage
-    </button>
-  )}
-</div>
-<div className="filter-heading">LEAVE TYPES</div>
+          <div className="filter-heading">EMPLOYEES</div>
+          <div className="chips">
+            <button
+              className={"chip" + (hiddenEmployees.length === 0 ? " active" : "")}
+              onClick={() => setHiddenEmployees([])}
+            >
+              All
+            </button>
+            {activeEmployees.map((e) => (
+              <button
+                key={e.id}
+                className={"chip" + (hiddenEmployees.includes(e.id) ? " off" : "")}
+                style={{ "--c": e.color }}
+                onClick={() => toggle(hiddenEmployees, setHiddenEmployees, e.id)}
+              >
+                <span className="chip-dot" />
+                {e.name}
+              </button>
+            ))}
+            {canEdit && (
+              <button className="chip ghost" onClick={() => setModal({ kind: "people" })}>
+                Manage
+              </button>
+            )}
+          </div>
+
+          <div className="filter-heading">LEAVE TYPES</div>
           <div className="chips">
             {hiddenTypes.length > 0 && (
               <button className="chip" onClick={() => setHiddenTypes([])}>
@@ -960,7 +992,32 @@ export default function App({ workspace, role, userId }) {
           </div>
         </>
       )}
-      <TabBar tab={tab} onChange={setTab} showRequests={canEdit || isStaff} pending={rq.pendingCount} />
+
+      {showPanel && (
+        <DayPanel
+          picked={picked}
+          holidayName={holidayMap[picked]}
+          entries={leaveOn(picked)}
+          waiting={rq.pendingOn(picked)}
+          notes={notes}
+          typeIcons={typeIcons}
+          canEdit={canEdit}
+          canRequest={canRequest}
+          dayNotes={dayNotes.filter((n) => n.date === picked)}
+          onAddNote={(text) => addDayNote(picked, text)}
+          onUpdateNote={updateDayNote}
+          onDeleteNote={deleteDayNote}
+          onEdit={(l) => setModal({ kind: "leave", editing: l })}
+          onDelete={deleteLeave}
+          onAddLeave={() => setModal({ kind: "leave", date: picked })}
+          onRequest={() => setModal({ kind: "request", date: picked })}
+          onTeam={() => setModal({ kind: "people" })}
+        />
+      )}
+
+      {!isDesktop && (
+        <TabBar tab={tab} onChange={setTab} showRequests={canEdit || isStaff} pending={rq.pendingCount} />
+      )}
 
       {/* Day popup */}
       {selected && !modal && (
@@ -1059,7 +1116,7 @@ export default function App({ workspace, role, userId }) {
                 onClose={() => setModal(null)}
               />
             )}
-                       {modal.kind === "person" && (
+            {modal.kind === "person" && (
               <PersonForm
                 count={employees.length}
                 initial={modal.editing}
@@ -1106,7 +1163,7 @@ export default function App({ workspace, role, userId }) {
                 onArchive={archiveEmployee}
                 onRestore={restoreEmployee}
                 onClose={() => setModal(null)}
-                                onEdit={(e) => setModal({ kind: "person", editing: e })}
+                onEdit={(e) => setModal({ kind: "person", editing: e })}
               />
             )}
             {modal.kind === "members" && (
@@ -1170,7 +1227,7 @@ export default function App({ workspace, role, userId }) {
             setMonth(m);
             setOverview(false);
           }}
-                   onPickDay={(m, key) => {
+          onPickDay={(m, key) => {
             setTab("calendar");
             choose(key);
             setOverview(false);
