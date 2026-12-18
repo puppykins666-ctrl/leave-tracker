@@ -300,7 +300,7 @@ function HolidaysPanel({
 }
 
 /* ---------- Main app ---------- */
-export default function App({ workspace, role, userId }) {
+export default function App({ workspace, role, userId, switcher, onSignOut }) {
   const canEdit = role === "owner" || role === "admin";
   const isOwner = role === "owner";
   const isStaff = role === "staff";
@@ -871,7 +871,7 @@ export default function App({ workspace, role, userId }) {
       )}
 
       {isDesktop ? (
-        <TopBar workspaceName={workspace.name} role={role} unread={rq.unread} onBell={() => setModal({ kind: "alerts" })} />
+                <TopBar workspaceName={workspace.name} switcher={switcher} role={role} unread={rq.unread} onBell={() => setModal({ kind: "alerts" })} onSignOut={onSignOut} />
       ) : (
         <AppBar name={workspace.name} unread={rq.unread} onBell={() => setModal({ kind: "alerts" })} />
       )}

@@ -5,6 +5,9 @@ import App from "./App";
 import Workspace from "./Workspace";
 import ResetPassword from "./ResetPassword";
 import Waiting from "./Waiting";
+import WorkspaceSwitcher from "./WorkspaceSwitcher";
+import useWorkspaceAlerts from "./useWorkspaceAlerts";
+import useIsDesktop from "./useIsDesktop";
 
 export default function Root() {
   const [session, setSession] = useState(undefined); // undefined = still checking
@@ -12,11 +15,12 @@ export default function Root() {
   const [currentId, setCurrentId] = useState(() => localStorage.getItem("lt-workspace"));
   const [creating, setCreating] = useState(false);
   const [loadError, setLoadError] = useState("");
-    const [recovering, setRecovering] = useState(false);
+  const [recovering, setRecovering] = useState(false);
+  const isDesktop = useIsDesktop();
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
-        const { data } = supabase.auth.onAuthStateChange((event, s) => {
+    const { data } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s);
       if (event === "PASSWORD_RECOVERY") setRecovering(true);
     });
@@ -38,6 +42,9 @@ export default function Root() {
     else setMemberships(null);
   }, [userId]);
 
+  // Alerts and pending requests across every business (must run before any early return)
+  const counts = useWorkspaceAlerts(userId, memberships);
+
   async function afterCreate(id) {
     localStorage.setItem("lt-workspace", id);
     setCurrentId(id);
@@ -52,11 +59,11 @@ export default function Root() {
 
   if (session === undefined) return null;
   if (!session) return <Auth />;
-    if (recovering) return <ResetPassword onDone={() => setRecovering(false)} />;
+  if (recovering) return <ResetPassword onDone={() => setRecovering(false)} />;
   if (loadError) return <div className="app"><p className="preview warn">{loadError}</p></div>;
   if (memberships === null) return <div className="app"><p className="muted">Loading...</p></div>;
 
-    if (creating) {
+  if (creating) {
     return (
       <Workspace
         email={session.user.email}
@@ -80,24 +87,32 @@ export default function Root() {
 
   const current = memberships.find((m) => m.workspaces.id === currentId) || memberships[0];
 
+  const switcher = (
+    <WorkspaceSwitcher
+      memberships={memberships}
+      currentId={current.workspaces.id}
+      counts={counts}
+      onSwitch={switchTo}
+      onNew={() => setCreating(true)}
+    />
+  );
+
   return (
     <>
-      <div className="account-bar">
-        <select
-          className="ws-select"
-          value={current.workspaces.id}
-          onChange={(e) => (e.target.value === "new" ? setCreating(true) : switchTo(e.target.value))}
-        >
-          {memberships.map((m) => (
-            <option key={m.workspaces.id} value={m.workspaces.id}>
-              {m.workspaces.name} ({m.role})
-            </option>
-          ))}
-          <option value="new">+ New business</option>
-        </select>
-        <button onClick={() => supabase.auth.signOut()}>Sign out</button>
-      </div>
-            <App key={current.workspaces.id} workspace={current.workspaces} role={current.role} userId={session.user.id} />
+      {!isDesktop && (
+        <div className="account-bar">
+          {switcher}
+          <button onClick={() => supabase.auth.signOut()}>Sign out</button>
+        </div>
+      )}
+      <App
+        key={current.workspaces.id}
+        workspace={current.workspaces}
+        role={current.role}
+        userId={session.user.id}
+        switcher={isDesktop ? switcher : null}
+        onSignOut={() => supabase.auth.signOut()}
+      />
     </>
   );
 }

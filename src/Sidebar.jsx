@@ -1,4 +1,4 @@
-import { Home, CalendarDays, ClipboardList, Users, PieChart, Settings, Bell, Palette } from "lucide-react";
+import { Home, CalendarDays, ClipboardList, Users, PieChart, Settings, Bell, Palette, LogOut } from "lucide-react";
 
 export default function Sidebar({
   tab, onChange, showRequests, pending, canEdit,
@@ -40,10 +40,10 @@ export default function Sidebar({
   );
 }
 
-export function TopBar({ workspaceName, role, unread, onBell }) {
+export function TopBar({ workspaceName, switcher, role, unread, onBell, onSignOut }) {
   return (
     <div className="topbar">
-      <div className="top-ws">{workspaceName}</div>
+      {switcher || <div className="top-ws">{workspaceName}</div>}
       <div className="top-right">
         <button className="bell" onClick={onBell} aria-label="Alerts">
           <Bell />
@@ -55,6 +55,11 @@ export function TopBar({ workspaceName, role, unread, onBell }) {
           </div>
           <div className="top-role">{role}</div>
         </div>
+        {onSignOut && (
+          <button className="top-out" onClick={onSignOut} aria-label="Sign out" title="Sign out">
+            <LogOut size={18} />
+          </button>
+        )}
       </div>
     </div>
   );

@@ -2294,3 +2294,139 @@ body {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* ===== Workspace switcher ===== */
+.ws-switch {
+  position: relative;
+  max-width: 65%;
+}
+
+.ws-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ws-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ws-dot {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--danger);
+  border: 2px solid var(--bg);
+}
+
+.ws-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+}
+
+.ws-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 26;
+  min-width: 260px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-2);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.ws-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 10px;
+  background: none;
+  color: var(--text);
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ws-item.on {
+  background: var(--surface-3);
+}
+
+.ws-item.new {
+  color: var(--accent);
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 10px 10px;
+  margin-top: 4px;
+}
+
+.ws-item-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ws-item-main small {
+  color: var(--muted);
+  text-transform: capitalize;
+}
+
+.ws-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+.ws-badge.alert {
+  background: var(--danger);
+  color: #fff;
+}
+
+.ws-badge.pend {
+  background: var(--warn);
+  color: #1b1b1b;
+}
+
+.top-out {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .ws-item:hover {
+    background: var(--surface-3);
+  }
+
+  .top-out:hover {
+    color: var(--text);
+    border-color: var(--accent);
+  }
+}
