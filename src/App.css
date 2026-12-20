@@ -2467,3 +2467,467 @@ button.top-user {
   width: auto;
   padding: 12px 32px;
 }
+
+/* ===== Notes summary (tidy) ===== */
+.notes-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 12px;
+}
+
+.notes-search {
+  flex: 1 1 280px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  height: 42px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--input);
+  color: var(--muted);
+}
+
+.notes-search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: none;
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+.notes-tools select {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 42px;
+  padding: 0 36px 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background-color: var(--input);
+  background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239794c7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  color: var(--text);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.note-text {
+  margin-top: 4px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ===== Day tiles: person chips ===== */
+.chips-col {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 2px;
+  min-width: 0;
+}
+
+.chip-e {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 6px;
+  border-left: 3px solid var(--c);
+  background: color-mix(in srgb, var(--c) 34%, #14152a);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.chip-e svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  stroke-width: 2;
+  filter: none;
+}
+
+.chip-e .ini {
+  display: none;
+}
+
+.chip-e .nm {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.chip-e small {
+  margin-left: auto;
+  font-size: 0.6rem;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+.chip-e.pending {
+  border-left-style: dashed;
+  outline: 1px dashed var(--c);
+  outline-offset: -1px;
+  opacity: 0.85;
+}
+
+.chip-e.pending small.pend {
+  margin-left: 0;
+}
+
+.chips-col .more {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--muted);
+  padding-left: 4px;
+}
+
+.chips-col .more i {
+  font-style: normal;
+}
+
+/* Desktop tiles are taller to fit three chip rows */
+.app.desktop .grid .cell.tcell {
+  height: 116px;
+}
+
+.app.desktop .home-cal .grid .cell.tcell {
+  height: 108px;
+}
+
+/* Phones: narrow chips with icon + initials only */
+@media (max-width: 1023px) {
+  .grid .cell.tcell {
+    aspect-ratio: 0.62;
+    align-items: stretch;
+    padding: 4px 3px;
+  }
+
+  .tcell .num {
+    padding-left: 2px;
+  }
+
+  .chip-e {
+    height: 15px;
+    gap: 2px;
+    padding: 0 3px 0 2px;
+    border-left-width: 2px;
+    font-size: 0.56rem;
+  }
+
+  .chip-e svg {
+    width: 10px;
+    height: 10px;
+  }
+
+  .chip-e .ini {
+    display: inline;
+  }
+
+  .chip-e .nm,
+  .chip-e small.pend {
+    display: none;
+  }
+
+  .chip-e small {
+    font-size: 0.48rem;
+  }
+
+  .chips-col .more i {
+    display: none;
+  }
+
+  .chips-col .more {
+    font-size: 0.6rem;
+    padding-left: 2px;
+  }
+}
+
+/* ===== Year overview: fill the desktop screen ===== */
+@media screen and (min-width: 1024px) {
+  .year-wrap {
+    max-width: 1560px;
+  }
+
+  .year-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+  }
+
+  .ymonth {
+    padding: 16px;
+  }
+
+  .ymonth-title {
+    font-size: 1.1rem;
+    padding-bottom: 10px;
+  }
+
+  .ygrid {
+    gap: 4px;
+  }
+
+  .yweekday {
+    font-size: 0.72rem;
+  }
+
+  .ycell {
+    font-size: 0.82rem;
+    padding: 4px 5px;
+    border-radius: 6px;
+  }
+
+  .ynotes {
+    font-size: 0.8rem;
+  }
+}
+
+/* ===== Dashboard v2 ===== */
+.home-greet h1 {
+  margin: 0;
+  font-size: 1.7rem;
+  letter-spacing: -0.4px;
+}
+
+.home-greet p {
+  margin: 4px 0 18px;
+  color: var(--muted);
+}
+
+.dash-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.app.desktop .dash-row {
+  gap: 18px;
+  margin-bottom: 18px;
+  align-items: start;
+}
+
+.app.desktop .dash-row.wide {
+  grid-template-columns: 3fr 2fr;
+}
+
+.app.desktop .dash-row:not(.wide) {
+  grid-template-columns: 1fr 1fr;
+}
+
+@media (max-width: 1299px) {
+  .app.desktop .dash-row.wide,
+  .app.desktop .dash-row:not(.wide) {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 1023px) {
+  .home-greet h1 {
+    font-size: 1.35rem;
+  }
+}
+
+/* Team availability strip */
+.av-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.av-head h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.av-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.av-nav button {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.av-range {
+  min-width: 104px;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.av-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.av-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 10px 2px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.av-day.sel {
+  border-color: var(--accent);
+  background: var(--surface-3);
+  box-shadow: 0 0 12px var(--glow);
+}
+
+.av-day.today .av-num {
+  color: var(--accent);
+}
+
+.av-dow {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.av-num {
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.av-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 10px;
+}
+
+.av-dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.av-lbl {
+  font-size: 0.64rem;
+  line-height: 1.1;
+  text-align: center;
+  color: var(--muted);
+}
+
+.av-lbl.ok {
+  color: var(--ok);
+}
+
+.av-note {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--input);
+  font-size: 0.9rem;
+}
+
+.av-note.warn {
+  background: rgba(251, 191, 36, 0.12);
+  color: var(--warn);
+}
+
+.av-note-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.av-note-main small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+}
+
+/* Alerts */
+.alert-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 0;
+  border: none;
+  border-top: 1px solid var(--border);
+  background: none;
+  color: var(--text);
+  font-size: 0.95rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.alert-dot {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.alert-dot.red { background: var(--danger); }
+.alert-dot.amber { background: var(--warn); }
+.alert-dot.purple { background: var(--accent-2); }
+
+.alert-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.alert-main small {
+  display: block;
+  color: var(--muted);
+}
+
+.alert-row svg {
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+/* ===== Notes: search box no longer stretches across the page ===== */
+.notes-search {
+  flex: 0 1 340px;
+  max-width: 340px;
+}
+
+/* ===== Dashboard with day panel ===== */
+/* The panel does the job of "View details" on desktop */
+.app.desktop .av-note .link {
+  display: none;
+}
+
+/* With the panel taking space on the right, stack the rows sooner */
+@media (max-width: 1599px) {
+  .app.desktop .dash-row.wide,
+  .app.desktop .dash-row:not(.wide) {
+    grid-template-columns: 1fr;
+  }
+}

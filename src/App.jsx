@@ -780,7 +780,7 @@ export default function App({ workspace, role, userId, switcher, onSignOut, disp
 
   function pickDay(key) {
     choose(key);
-    if (!isDesktop) setTab("calendar");
+          if (!isDesktop) setTab("calendar");
   }
 
   const renderRequests = (onClose) => (
@@ -841,7 +841,7 @@ export default function App({ workspace, role, userId, switcher, onSignOut, disp
     />
   );
 
-  const showPanel = isDesktop && (tab === "calendar" || tab === "home");
+     const showPanel = isDesktop && (tab === "calendar" || tab === "home");
 
   return (
     <div className={"app" + (isDesktop ? " desktop" : "") + (showPanel ? " with-panel" : "")}>
@@ -887,7 +887,11 @@ export default function App({ workspace, role, userId, switcher, onSignOut, disp
           todayKey={todayKey}
           limitFor={limitFor}
           pendingCount={rq.pendingCount}
-          calendar={isDesktop ? calendarEl : null}
+                    displayName={displayName}
+          isManager={canEdit}
+          onRequests={() => setTab("requests")}
+          picked={picked}
+          onSelect={choose}
                     requests={rq.requests}
           primary={
             canRequest

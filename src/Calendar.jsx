@@ -2,68 +2,25 @@ import { useState } from "react";
 import { toKey, parseKey } from "./helpers";
 import { Wreath } from "./Festive";
 import { TypeIcon } from "./icons";
-import {
-  NotebookPen,
-  Siren,
-  ChevronLeft,
-  ChevronRight,
-  Palmtree,
-  Sun,
-  ShieldPlus,
-  CalendarCheck,
-  TreePine,
-} from "lucide-react";
+import { NotebookPen, ChevronLeft, ChevronRight, TreePine } from "lucide-react";
 
 const WEEK = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MAX_ROWS = 3; // chip rows per day tile (the last row becomes "+N more")
 
-const ICONS = {
-  vacation: <Palmtree className="ticon" size={16} strokeWidth={1.8} />,
-  sick: <ShieldPlus className="ticon" size={16} strokeWidth={1.8} />,
-  casual: <Sun className="ticon" size={16} strokeWidth={1.8} />,
-  emergency: <Siren className="ticon" size={16} strokeWidth={1.8} />,
-  other: <CalendarCheck className="ticon" size={16} strokeWidth={1.8} />,
-  holiday: <TreePine className="ticon" size={16} strokeWidth={1.8} />,
-};
+const HOLIDAY_ICON = <TreePine className="ticon" size={16} strokeWidth={1.8} />;
 
-const SHORT = { sick: "Sick", emergency: "Emerg." };
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-const labelFor = (type) => SHORT[type] || cap(type);
+
+const initialsOf = (name) => {
+  const w = name.trim().split(/\s+/);
+  return (w.length > 1 ? w[0][0] + w[1][0] : name.trim().slice(0, 2)).toUpperCase();
+};
+const firstName = (name) => name.trim().split(/\s+/)[0];
 
 function shift(key, days) {
   const d = parseKey(key);
   d.setDate(d.getDate() + days);
   return toKey(d.getFullYear(), d.getMonth(), d.getDate());
-}
-
-// Each person's own color. Several people on one day split the tile into slices.
-// Translucent color over the dark tile, stronger at the top and fading down
-function tileStyle(entries) {
-  const colorsFor = (p) => [
-    ...new Set(entries.filter((e) => e.portion === p).map((e) => e.employee.color)),
-  ];
-  const band = (colors, angle) => {
-    if (colors.length === 1) return `linear-gradient(${angle}, ${colors[0]}cc, ${colors[0]}4d)`;
-    const step = 100 / colors.length;
-    const stops = colors.map((c, i) => `${c}99 ${i * step}% ${(i + 1) * step}%`).join(", ");
-    return `linear-gradient(${angle}, ${stops})`;
-  };
-
-  const full = colorsFor("full");
-  const am = colorsFor("am");
-  const pm = colorsFor("pm");
-
-  const layers = [];
-  if (am.length) layers.push({ img: band(am, "90deg"), size: "100% 50%", pos: "top" });
-  if (pm.length) layers.push({ img: band(pm, "90deg"), size: "100% 50%", pos: "bottom" });
-  if (full.length) layers.push({ img: band(full, "170deg"), size: "100% 100%", pos: "center" });
-  if (layers.length === 0) return {};
-
-  return {
-    backgroundImage: layers.map((l) => l.img).join(", "),
-    backgroundSize: layers.map((l) => l.size).join(", "),
-    backgroundPosition: layers.map((l) => l.pos).join(", "),
-    backgroundRepeat: "no-repeat",
-  };
 }
 
 export default function Calendar({
@@ -95,15 +52,18 @@ export default function Calendar({
     const entries = leaveOn(key);
     const holiday = holidays[key];
     const waiting = pendingOn(key);
-    const lead = entries[0];
 
-    const style = tileStyle(entries);
-    if (lead) style.border = `1px solid ${lead.employee.color}cc`;
-    if (entries.length === 0 && waiting.length > 0) {
-      const c = waiting[0].employee.color;
-      style.backgroundImage = `repeating-linear-gradient(45deg, ${c}55 0 5px, transparent 5px 10px)`;
-    }
-    if (waiting.length > 0) style.border = `2px dashed ${waiting[0].employee.color}`;
+    // Everyone off (or waiting for approval) that day, one chip each
+    const all = [
+      ...entries.map((e) => ({
+        id: "l" + e.id, employee: e.employee, type: e.type, portion: e.portion, pending: false,
+      })),
+      ...waiting.map((r) => ({
+        id: "r" + r.id, employee: r.employee, type: r.type, portion: r.portion, pending: true,
+      })),
+    ];
+    const shown = all.slice(0, all.length > MAX_ROWS ? MAX_ROWS - 1 : MAX_ROWS);
+    const extra = all.length - shown.length;
 
     const cls =
       "cell tcell" +
@@ -112,25 +72,37 @@ export default function Calendar({
       (key === picked ? " picked" : "");
 
     return (
-      <div key={i} className={cls} style={style} onClick={() => onOpen(key)}>
+      <div key={i} className={cls} onClick={() => onOpen(key)}>
         {festive && key === todayKey && <Wreath />}
         <span className="num">{day}</span>
 
         {holiday && (
           <div className="tlabel holi">
-            {ICONS.holiday}
+            {HOLIDAY_ICON}
             <span>{holiday}</span>
           </div>
         )}
 
-        {lead && (
-          <div className="tlabel">
-            <TypeIcon type={lead.type} icons={typeIcons} />
-            <span>{labelFor(lead.type)}</span>
-            {entries.length > 1 ? (
-              <em>+{entries.length - 1}</em>
-            ) : (
-              lead.portion !== "full" && <em>{lead.portion.toUpperCase()}</em>
+        {shown.length > 0 && (
+          <div className="chips-col">
+            {shown.map((c) => (
+              <span
+                key={c.id}
+                className={"chip-e" + (c.pending ? " pending" : "")}
+                style={{ "--c": c.employee.color }}
+                title={`${c.employee.name} · ${cap(c.type)}${c.pending ? " (waiting for approval)" : ""}`}
+              >
+                <TypeIcon type={c.type} icons={typeIcons} />
+                <b className="ini">{initialsOf(c.employee.name)}</b>
+                <span className="nm">{firstName(c.employee.name)}</span>
+                {c.portion !== "full" && <small>{c.portion.toUpperCase()}</small>}
+                {c.pending && <small className="pend">?</small>}
+              </span>
+            ))}
+            {extra > 0 && (
+              <span className="more">
+                +{extra}<i> more</i>
+              </span>
             )}
           </div>
         )}
@@ -157,7 +129,7 @@ export default function Calendar({
         <div className="vrow-body">
           {holiday && (
             <span className="pill" style={{ background: "#be3455" }}>
-              {ICONS.holiday} {holiday}
+              {HOLIDAY_ICON} {holiday}
             </span>
           )}
           {entries.map((e) => (
