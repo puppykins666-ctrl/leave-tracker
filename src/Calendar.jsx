@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { toKey, parseKey } from "./helpers";
 import { Wreath } from "./Festive";
 import { TypeIcon } from "./icons";
@@ -24,10 +24,45 @@ function shift(key, days) {
 }
 
 export default function Calendar({
-  year, month, todayKey, picked, onChoose, onOpen, onMonth, dir, onTouchStart, onTouchEnd,
+  year, month, todayKey, picked, onChoose, onOpen, onMonth, onTouchStart, onTouchEnd,
   leaveOn, pendingOn, holidays, noteDates, canEdit, festive, onYear, typeIcons,
 }) {
   const [view, setView] = useState("month");
+
+  /* ----- Page curl when the month changes ----- */
+  const [turn, setTurn] = useState(null);
+  const lastMonth = useRef({ year, month });
+  const stackRef = useRef(null);
+
+  // Layout effect: runs before the screen is painted, so the new month never flashes first
+  useLayoutEffect(() => {
+    const prev = lastMonth.current;
+    lastMonth.current = { year, month };
+
+    if (view !== "month") {
+      setTurn(null);
+      return;
+    }
+    if (prev.year === year && prev.month === month) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const el = stackRef.current;
+    const forward = year * 12 + month > prev.year * 12 + prev.month;
+    setTurn({
+      id: Date.now(),
+      dir: forward ? "next" : "prev",
+      from: prev,
+      w: el.offsetWidth,
+      h: el.offsetHeight,
+    });
+  }, [year, month, view]);
+
+  // Safety net in case the animation-end event never arrives
+  useEffect(() => {
+    if (!turn) return;
+    const t = setTimeout(() => setTurn(null), 1200);
+    return () => clearTimeout(t);
+  }, [turn]);
 
   const monthName = new Date(year, month, 1).toLocaleString("default", { month: "long" });
   const pickedDate = parseKey(picked);
@@ -42,13 +77,11 @@ export default function Calendar({
   }
 
   /* ----- Month grid ----- */
-  const first = new Date(year, month, 1).getDay();
   const dim = new Date(year, month + 1, 0).getDate();
-  const cells = [...Array(first).fill(null), ...Array.from({ length: dim }, (_, i) => i + 1)];
 
-  function tile(day, i) {
+  function tile(day, i, tileYear, tileMonth) {
     if (day === null) return <div key={i} className="cell empty" />;
-    const key = toKey(year, month, day);
+    const key = toKey(tileYear, tileMonth, day);
     const entries = leaveOn(key);
     const holiday = holidays[key];
     const waiting = pendingOn(key);
@@ -114,6 +147,24 @@ export default function Calendar({
     );
   }
 
+  function monthGrid(gridYear, gridMonth) {
+    const firstDay = new Date(gridYear, gridMonth, 1).getDay();
+    const daysInMonth = new Date(gridYear, gridMonth + 1, 0).getDate();
+    const gridCells = [
+      ...Array(firstDay).fill(null),
+      ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
+    ];
+
+    return (
+           <div className="grid" key={`${gridYear}-${gridMonth}`}>
+        {WEEK.map((w) => (
+          <div key={w} className="weekday">{w}</div>
+        ))}
+        {gridCells.map((day, i) => tile(day, i, gridYear, gridMonth))}
+      </div>
+    );
+  }
+
   /* ----- Rows for week and agenda ----- */
   function row(key) {
     const d = parseKey(key);
@@ -156,6 +207,12 @@ export default function Calendar({
     (k) => leaveOn(k).length > 0 || pendingOn(k).length > 0 || holidays[k]
   );
 
+  // Going forward: the OLD month peels off the new one.
+  // Going back: the NEW month is laid back down over the old one.
+  const curling = view === "month" && turn;
+  const under = curling && turn.dir === "prev" ? turn.from : { year, month };
+  const over = curling ? (turn.dir === "next" ? turn.from : { year, month }) : null;
+
   return (
     <>
       <div className="cal-top">
@@ -186,19 +243,13 @@ export default function Calendar({
       </div>
 
       <div
-        key={`${view}-${year}-${month}`}
-        className={"page " + dir}
+        ref={stackRef}
+        className="page-stack"
+        style={curling ? { height: turn.h, overflow: "hidden" } : undefined}
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
       >
-        {view === "month" && (
-          <div className="grid">
-            {WEEK.map((w) => (
-              <div key={w} className="weekday">{w}</div>
-            ))}
-            {cells.map(tile)}
-          </div>
-        )}
+        {view === "month" && monthGrid(under.year, under.month)}
 
         {view === "week" && <div className="vlist">{weekKeys.map(row)}</div>}
 
@@ -206,6 +257,20 @@ export default function Calendar({
           <div className="vlist">
             {agendaKeys.length === 0 && <p className="muted">Nothing booked this month.</p>}
             {agendaKeys.map(row)}
+          </div>
+        )}
+
+        {curling && (
+          <div
+            key={turn.id}
+            className={"curl " + turn.dir}
+            style={{ "--w": turn.w + "px", "--h": turn.h + "px" }}
+            onAnimationEnd={(e) => e.target === e.currentTarget && setTurn(null)}
+            aria-hidden="true"
+          >
+            <div className="curl-cast" />
+            <div className="curl-front">{monthGrid(over.year, over.month)}</div>
+            <div className="curl-flap" />
           </div>
         )}
       </div>

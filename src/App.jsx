@@ -322,6 +322,7 @@ export default function App({ workspace, role, userId, switcher, onSignOut, disp
   const [touchStart, setTouchStart] = useState(null);
   const [theme, setTheme] = useState(loadTheme);
   const isDesktop = useIsDesktop();
+    const hasRoom = useIsDesktop(1280);
 
   function changeTheme(t) {
     setTheme(t);
@@ -780,7 +781,7 @@ export default function App({ workspace, role, userId, switcher, onSignOut, disp
 
   function pickDay(key) {
     choose(key);
-          if (!isDesktop) setTab("calendar");
+              if (!hasRoom) setTab("calendar");
   }
 
   const renderRequests = (onClose) => (
@@ -836,12 +837,12 @@ export default function App({ workspace, role, userId, switcher, onSignOut, disp
       festive={theme.festive}
       onOpen={(key) => {
         choose(key);
-        if (!isDesktop) setSelected(key);
+                if (!hasRoom) setSelected(key);
       }}
     />
   );
 
-     const showPanel = isDesktop && (tab === "calendar" || tab === "home");
+      const showPanel = hasRoom && (tab === "calendar" || tab === "home");
 
   return (
     <div className={"app" + (isDesktop ? " desktop" : "") + (showPanel ? " with-panel" : "")}>

@@ -619,49 +619,6 @@ body {
   color: var(--danger);
 }
 
-.page {
-  transform-origin: top center;
-  touch-action: pan-y; /* vertical scrolling still works, sideways is ours */
-}
-
-.page.next {
-  animation: flip-next 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.page.prev {
-  animation: flip-prev 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-@keyframes flip-next {
-  from {
-    transform: perspective(900px) rotateX(-75deg);
-    opacity: 0;
-  }
-  to {
-    transform: perspective(900px) rotateX(0);
-    opacity: 1;
-  }
-}
-
-@keyframes flip-prev {
-  from {
-    transform: perspective(900px) rotateX(75deg);
-    opacity: 0;
-  }
-  to {
-    transform: perspective(900px) rotateX(0);
-    opacity: 1;
-  }
-}
-
-/* Respect phones set to "reduce motion" */
-@media (prefers-reduced-motion: reduce) {
-  .page.next,
-  .page.prev {
-    animation: none;
-  }
-}
-
 .allow-input {
   width: 84px;
   background: var(--input);
@@ -2930,4 +2887,246 @@ button.top-user {
   .app.desktop .dash-row:not(.wide) {
     grid-template-columns: 1fr;
   }
+}
+
+/* ===== Page curl (month change) ===== */
+
+/* Progress of the peel, 0 = flat page, 1 = page gone.
+   Registering it lets the browser animate it smoothly. */
+@property --p {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.page-stack {
+  position: relative;
+  touch-action: pan-y; /* up/down scrolls, sideways swipes change month */
+}
+
+.curl {
+  /* Where the fold is: points with x + y = --c lie on it */
+  --c: calc((1 - var(--p)) * (var(--w) + var(--h)));
+  --fold: calc(var(--c) * 0.7071);
+  --fold2: calc((var(--c) + var(--w) + var(--h)) * 0.7071);
+  --paper: color-mix(in srgb, var(--surface-3) 30%, #ffffff);
+
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+  animation: curl-peel 800ms cubic-bezier(0.45, 0.05, 0.4, 1) both;
+}
+
+.curl.prev {
+  animation-direction: reverse;
+}
+
+@keyframes curl-peel {
+  from { --p: 0; }
+  to { --p: 1; }
+}
+
+/* The part of the old page that is still lying flat */
+.curl-front {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+  clip-path: polygon(
+    0px 0px,
+    min(var(--w), var(--c)) 0px,
+    min(var(--w), var(--c)) max(0px, calc(var(--c) - var(--w))),
+    max(0px, calc(var(--c) - var(--h))) min(var(--h), var(--c)),
+    0px min(var(--h), var(--c))
+  );
+}
+
+/* The page darkens where it starts to bend */
+.curl-front::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: linear-gradient(
+    135deg,
+    transparent calc(var(--fold) - 110px),
+    rgba(0, 0, 0, 0.32) var(--fold)
+  );
+}
+
+/* Shadow the lifted corner throws onto the page underneath */
+.curl-cast {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(
+    min(var(--w), var(--c)) max(0px, calc(var(--c) - var(--w))),
+    var(--w) max(0px, calc(var(--c) - var(--w))),
+    var(--w) var(--h),
+    max(0px, calc(var(--c) - var(--h))) var(--h),
+    max(0px, calc(var(--c) - var(--h))) min(var(--h), var(--c))
+  );
+  background: linear-gradient(
+    135deg,
+    transparent calc(var(--fold) - 1px),
+    rgba(0, 0, 0, 0.55) var(--fold),
+    rgba(0, 0, 0, 0.22) calc(var(--fold) + 45px),
+    transparent calc(var(--fold) + 130px)
+  );
+}
+
+/* The back of the paper, folded over */
+.curl-flap {
+  position: absolute;
+  left: calc(-1 * var(--h));
+  top: calc(-1 * var(--w));
+  width: calc(var(--w) + var(--h));
+  height: calc(var(--w) + var(--h));
+  clip-path: polygon(
+    calc(min(var(--w), var(--c)) + var(--h)) calc(max(0px, calc(var(--c) - var(--w))) + var(--w)),
+    calc(min(var(--c), var(--w)) + var(--h)) var(--c),
+    var(--c) var(--c),
+    var(--c) calc(min(var(--c), var(--h)) + var(--w)),
+    calc(max(0px, calc(var(--c) - var(--h))) + var(--h)) calc(min(var(--h), var(--c)) + var(--w))
+  );
+  background: linear-gradient(
+    135deg,
+    var(--paper) calc(var(--fold2) - 170px),
+    color-mix(in srgb, var(--paper) 85%, #000) calc(var(--fold2) - 80px),
+    color-mix(in srgb, var(--paper) 55%, #000) calc(var(--fold2) - 34px),
+    color-mix(in srgb, var(--paper) 72%, #000) calc(var(--fold2) - 12px),
+    #ffffff var(--fold2)
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .curl {
+    display: none;
+  }
+}
+
+@media print {
+  .curl {
+    display: none;
+  }
+}
+
+/* ===== Page curl: match the app colours ===== */
+.page-stack {
+  --sheet: color-mix(in srgb, var(--surface) 55%, var(--bg));
+  --pad: 10px;
+  box-sizing: border-box;
+  padding: var(--pad);
+  border-radius: 16px;
+  background: var(--sheet);
+}
+
+.curl {
+  border-radius: 16px;
+  --paper: color-mix(in srgb, var(--surface-3) 82%, #ffffff);
+}
+
+.curl-front {
+  box-sizing: border-box;
+  padding: var(--pad);
+  background: var(--sheet);
+}
+
+.curl-flap {
+  background: linear-gradient(
+    135deg,
+    var(--paper) calc(var(--fold2) - 170px),
+    color-mix(in srgb, var(--paper) 88%, #000) calc(var(--fold2) - 80px),
+    color-mix(in srgb, var(--paper) 68%, #000) calc(var(--fold2) - 34px),
+    var(--paper) calc(var(--fold2) - 10px),
+    color-mix(in srgb, var(--paper) 55%, #ffffff) var(--fold2)
+  );
+}
+
+@media (max-width: 1023px) {
+  .page-stack {
+    --pad: 6px;
+  }
+}
+
+/* ===== Touch devices: lighter page flip ===== */
+@media (pointer: coarse) {
+  .curl {
+    transform-origin: left center;
+    animation: lite-turn 320ms ease-in both;
+    will-change: transform, opacity;
+  }
+
+  .curl-flap,
+  .curl-cast,
+  .curl-front::after {
+    display: none;
+  }
+}
+
+@keyframes lite-turn {
+  from {
+    transform: perspective(1200px) rotateY(0deg);
+    opacity: 1;
+  }
+  to {
+    transform: perspective(1200px) rotateY(-75deg);
+    opacity: 0;
+  }
+}
+
+/* ===== Tablets and small laptops: icon-only sidebar ===== */
+@media (min-width: 1024px) and (max-width: 1399px) {
+  .sidebar {
+    width: 76px;
+    padding: 16px 10px;
+  }
+
+  .app.desktop {
+    margin-left: 76px;
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .side-brand {
+    justify-content: center;
+    padding: 0 0 20px;
+  }
+
+  .side-brand > div:last-child,
+  .side-item span,
+  .side-theme span {
+    display: none;
+  }
+
+  .side-item,
+  .side-theme {
+    justify-content: center;
+    padding: 12px 0;
+  }
+
+  .side-item .badge {
+    position: absolute;
+    top: 3px;
+    right: 4px;
+    margin: 0;
+  }
+
+  .app.desktop.with-panel {
+    padding-right: 364px;
+  }
+
+  .day-side {
+    width: 320px;
+    right: 16px;
+  }
+
+  .app.desktop .cal-top {
+    flex-wrap: wrap;
+  }
+}
+
+/* No side panel, so the "View details" link is needed again */
+.app.desktop:not(.with-panel) .av-note .link {
+  display: inline-block;
 }
