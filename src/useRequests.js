@@ -28,7 +28,7 @@ export default function useRequests({
     const [rq, nf, lv, nt] = await Promise.all([
       supabase.from("leave_requests").select("*").eq("workspace_id", wsId).order("created_at", { ascending: false }),
       supabase.from("notifications").select("*").eq("workspace_id", wsId).eq("user_id", userId).order("created_at", { ascending: false }).limit(50),
-      supabase.from("leave").select("*").eq("workspace_id", wsId),
+            supabase.rpc("team_leave", { ws: wsId }),
       canEdit
         ? supabase.from("leave_notes").select("leave_id, note").eq("workspace_id", wsId)
         : Promise.resolve({ data: null }),
