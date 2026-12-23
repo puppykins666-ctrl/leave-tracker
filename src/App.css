@@ -3130,3 +3130,34 @@ button.top-user {
 .app.desktop:not(.with-panel) .av-note .link {
   display: inline-block;
 }
+
+/* ===== Fix: sidebar and day panel overlapping the page ===== */
+/* Make the stated width include the padding and border */
+.day-side {
+  box-sizing: border-box;
+}
+
+.app.desktop.with-panel {
+  padding-right: 388px;
+}
+
+@media (min-width: 1400px) {
+  .app.desktop {
+    margin-left: 279px; /* the full sidebar's real width */
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1399px) {
+  .sidebar {
+    box-sizing: border-box;
+  }
+
+  .app.desktop.with-panel {
+    padding-right: 356px;
+  }
+}
+
+/* Sentences in the day panel shouldn't be Title Case */
+p.muted {
+  text-transform: none;
+}
