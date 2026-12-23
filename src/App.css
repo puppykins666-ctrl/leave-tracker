@@ -3161,3 +3161,18 @@ button.top-user {
 p.muted {
   text-transform: none;
 }
+
+/* ===== Desktop: tidy the Requests and Notes pages ===== */
+.app.desktop > .panel {
+  max-width: 760px !important; /* beats the older 1200px rule */
+  margin-left: auto;
+  margin-right: auto;
+  padding: 20px 24px;
+}
+
+.app.desktop .panel .close {
+  display: block;
+  width: auto;
+  margin-left: auto;
+  padding: 10px 28px;
+}
