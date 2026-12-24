@@ -1,5 +1,5 @@
 import "./festive.css";
-import top from "./assets/xmas-top-hd.png";
+import top from "./assets/xmas-top-clear.png";
 import bow from "./assets/xmas-bow.png";
 import corner from "./assets/xmas-corner.png";
 
