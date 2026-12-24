@@ -19,6 +19,7 @@ import Sidebar, { TopBar } from "./Sidebar";
 import DayPanel from "./DayPanel";
 import NotesSummary from "./NotesSummary";
 import NameForm from "./NameForm";
+import FestiveDecor from "./FestiveDecor";
 import useIsDesktop from "./useIsDesktop";
 import Calendar from "./Calendar";
 import { Garland, Wreath } from "./Festive";
@@ -356,7 +357,7 @@ export default function App({ workspace, role, userId, switcher, onSignOut, disp
     async function loadAll() {
       const [emps, lv, types, hol, ws, nts] = await Promise.all([
         supabase.from("employees").select("*").eq("workspace_id", wsId).order("name"),
-        supabase.from("leave").select("*").eq("workspace_id", wsId),
+                supabase.rpc("team_leave", { ws: wsId }),
         supabase.from("leave_types").select("name, default_days, icon").eq("workspace_id", wsId).order("name"),
         supabase.from("holidays").select("*").eq("workspace_id", wsId),
         supabase.from("workspaces").select("country").eq("id", wsId).single(),
@@ -860,12 +861,7 @@ export default function App({ workspace, role, userId, switcher, onSignOut, disp
         />
       )}
 
-      {theme.festive && (
-        <>
-          <Garland side="left" />
-          <Garland side="right" />
-        </>
-      )}
+         {theme.festive && <FestiveDecor />}
 
       {error && (
         <p className="preview warn toast" onClick={() => setError("")}>

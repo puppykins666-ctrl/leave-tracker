@@ -1,0 +1,249 @@
+/* ===== Christmas decorations (colours come from the pine theme in App.css) ===== */
+
+/* The wrapper takes no space in the layout */
+.xmas {
+  display: contents;
+}
+
+/* ----- Phones: top garland and bow, scrolling with the page ----- */
+.xm-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 38px;
+  display: flex;
+  z-index: 8;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.xm-tile {
+  position: relative;
+  flex: none;
+  height: 100%;
+  aspect-ratio: 3840 / 87;
+}
+
+.xm-tile img,
+.xm-bow img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.xm-bow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 64px;
+  aspect-ratio: 213 / 156;
+  z-index: 9;
+  pointer-events: none;
+}
+
+.xm-corner {
+  display: none;
+}
+
+:root[data-festive="on"] .app {
+  padding-top: 48px;
+}
+
+/* ----- Computers ----- */
+@media (min-width: 1024px) {
+  .xm-top {
+    position: fixed;
+    z-index: 17; /* above the sidebar, below popups and the year view */
+    height: 54px;
+  }
+
+  .xm-bow {
+    position: fixed;
+    width: 96px;
+    z-index: 18;
+  }
+
+  .xm-corner {
+    display: block;
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    height: min(330px, 40vh);
+    aspect-ratio: 405 / 730;
+    z-index: 16;
+    pointer-events: none;
+  }
+
+  .xm-corner img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  :root[data-festive="on"] .app.desktop {
+    padding-top: 56px;
+  }
+
+  :root[data-festive="on"] .sidebar {
+    padding-top: 66px;
+  }
+
+  :root[data-festive="on"] .day-side {
+    top: 110px;
+    max-height: calc(100vh - 134px);
+  }
+}
+
+/* Make room in the wide sidebar so the garland doesn't cover the menu */
+@media (min-width: 1400px) {
+  :root[data-festive="on"] .sidebar {
+    width: 234px;
+    padding-left: 34px;
+    padding-right: 10px;
+    padding-bottom: 82px;
+  }
+}
+
+/* Icon-only sidebar is too narrow for the corner garland */
+@media (min-width: 1024px) and (max-width: 1399px) {
+  .xm-corner {
+    display: none;
+  }
+
+  .xm-bow {
+    width: 68px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xm-bulb::before,
+  .xm-bulb::after {
+    animation: none;
+  }
+}
+
+@media print {
+  .xm-top,
+  .xm-corner,
+  .xm-bow {
+    display: none !important;
+  }
+}
+
+/* ===== Blinking lights ===== */
+.xm-bulb {
+  position: absolute;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+}
+
+.xm-bulb::before,
+.xm-bulb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  animation: var(--speed) ease-in-out var(--delay) infinite;
+}
+
+/* switched off: darken the light that's in the picture */
+.xm-bulb::before {
+  background: radial-gradient(circle, rgba(95, 65, 20, 0.92) 18%, rgba(95, 65, 20, 0.55) 40%, transparent 68%);
+  mix-blend-mode: multiply;
+  opacity: 0;
+  animation-name: xm-off;
+}
+
+/* switched on: a little extra glow */
+.xm-bulb::after {
+  background: radial-gradient(circle, rgba(255, 225, 140, 0.75), rgba(255, 170, 50, 0) 68%);
+  mix-blend-mode: screen;
+  animation-name: xm-on;
+}
+
+@keyframes xm-off {
+  0%, 40%, 100% { opacity: 0; }
+  55%, 80% { opacity: 1; }
+}
+
+@keyframes xm-on {
+  0%, 40%, 100% { opacity: 1; }
+  55%, 80% { opacity: 0; }
+}
+
+/* ===== Wreath around today's date ===== */
+:root[data-festive="on"] .tcell .wreath {
+  display: none; /* replaces the old drawn wreath */
+}
+
+:root[data-festive="on"] .grid .cell.tcell.today {
+  overflow: visible;
+  z-index: 2;
+}
+
+:root[data-festive="on"] .tcell.today::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: calc(100% + 10px);
+  aspect-ratio: 321 / 348;
+  transform: translate(-50%, -50%);
+  background: url("./assets/xmas-wreath.png") center / contain no-repeat;
+  pointer-events: none;
+}
+
+/* Nobody off today: the date sits in the middle of the wreath */
+:root[data-festive="on"] .tcell.today .num {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  font-size: 1.15rem;
+}
+
+/* Someone off today: a small wreath around the date, so names stay readable */
+:root[data-festive="on"] .tcell.today:has(.chips-col)::after,
+:root[data-festive="on"] .tcell.today.holiday::after {
+  left: 1px;
+  top: 0;
+  height: 40px;
+  transform: none;
+}
+
+:root[data-festive="on"] .tcell.today:has(.chips-col) .num,
+:root[data-festive="on"] .tcell.today.holiday .num {
+  left: 20px;
+  top: 19px;
+  font-size: 0.8rem;
+}
+
+:root[data-festive="on"] .tcell.today .chips-col {
+  margin-top: 38px;
+}
+
+@media (max-width: 1023px) {
+  :root[data-festive="on"] .tcell.today::after {
+    height: auto;
+    width: calc(100% + 6px);
+  }
+
+  :root[data-festive="on"] .tcell.today:has(.chips-col)::after,
+  :root[data-festive="on"] .tcell.today.holiday::after {
+    width: auto;
+    height: 28px;
+  }
+
+  :root[data-festive="on"] .tcell.today:has(.chips-col) .num,
+  :root[data-festive="on"] .tcell.today.holiday .num {
+    left: 14px;
+    top: 13px;
+    font-size: 0.65rem;
+  }
+
+  :root[data-festive="on"] .tcell.today .chips-col {
+    margin-top: 27px;
+  }
+}
