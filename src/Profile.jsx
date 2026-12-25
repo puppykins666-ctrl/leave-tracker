@@ -8,7 +8,7 @@ const initialsOf = (name) =>
     .toUpperCase() || "?";
 
 export default function Profile({
-  workspaceName, role, canEdit, isOwner, unread, displayName, onOpen, onYear, onName, onNotes,
+    workspaceName, role, canEdit, isOwner, unread, displayName, onOpen, onYear, onName, onNotes, onBackupCsv, onBackupFull,
 }) {
   const items = [
     ["Alerts" + (unread > 0 ? ` (${unread})` : ""), () => onOpen("alerts")],
@@ -17,8 +17,10 @@ export default function Profile({
     ...(canEdit ? [["Notes summary", onNotes]] : []),
     ["Public holidays", () => onOpen("holidays")],
     ["Theme", () => onOpen("theme")],
+        ["Privacy notice", () => window.open("/privacy.html", "_blank")],
     ...(canEdit ? [["Manage people", () => onOpen("people")], ["Leave types and limits", () => onOpen("types")]] : []),
     ...(isOwner ? [["Members and roles", () => onOpen("members")]] : []),
+        ...(isOwner ? [["Download leave records", onBackupCsv], ["Download full backup", onBackupFull]] : []),
   ];
 
   return (

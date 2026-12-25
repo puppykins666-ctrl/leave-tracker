@@ -19,6 +19,7 @@ import Sidebar, { TopBar } from "./Sidebar";
 import DayPanel from "./DayPanel";
 import NotesSummary from "./NotesSummary";
 import NameForm from "./NameForm";
+import { downloadLeaveCsv, downloadFullBackup } from "./backup";
 import FestiveDecor from "./FestiveDecor";
 import useIsDesktop from "./useIsDesktop";
 import Calendar from "./Calendar";
@@ -924,6 +925,8 @@ export default function App({ workspace, role, userId, switcher, onSignOut, disp
 
       {tab === "profile" && (
                <Profile
+                         onBackupCsv={() => downloadLeaveCsv(workspace).catch((e) => setError(e.message))}
+          onBackupFull={() => downloadFullBackup(workspace).catch((e) => setError(e.message))}
           displayName={displayName}
           onName={() => setModal({ kind: "name" })}
           onNotes={() => setTab("notes")}

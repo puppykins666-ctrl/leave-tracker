@@ -31,15 +31,6 @@ export default function ResetPassword({ onDone }) {
         onEnter={() => password.length >= 6 && save()}
       />
       </div>
-      <div className="field">
-        <label>Type it again</label>
-        <input
-          type="password"
-          value={again}
-          onChange={(e) => setAgain(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && password.length >= 6 && save()}
-        />
-      </div>
 
       {message && <p className="preview warn">{message}</p>}
 

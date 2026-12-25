@@ -84,7 +84,12 @@ export default function Root() {
   }
 
   if (session === undefined) return null;
-  if (!session) return <Auth />;
+    if (!session) return (
+    <>
+      <Auth />
+      <p style={{ textAlign: "center" }}><a href="/privacy.html" style={{ color: "var(--muted)" }}>Privacy notice</a></p>
+    </>
+  );
   if (recovering) return <ResetPassword onDone={() => setRecovering(false)} />;
   if (loadError) return <div className="app"><p className="preview warn">{loadError}</p></div>;
   if (memberships === null) return <div className="app"><p className="muted">Loading...</p></div>;
