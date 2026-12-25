@@ -1,62 +1,181 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Leave Hub privacy notice</title>
-<style>
-  :root { color-scheme: light dark; }
-  body { font-family: system-ui, sans-serif; line-height: 1.55; max-width: 680px; margin: 0 auto; padding: 24px 18px 48px; }
-  h1 { font-size: 1.6rem; margin-bottom: 4px; }
-  h2 { font-size: 1.1rem; margin-top: 28px; }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Leave Hub Privacy Notice">
+  <title>Privacy Notice | Leave Hub</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f3f1f8;
+      --surface: #ffffff;
+      --ink: #20202b;
+      --muted: #707083;
+      --line: #e8e4ef;
+      --accent: #7162e8;
+      --accent-deep: #5142c9;
+      --accent-soft: #f0edff;
+      --note: #fff8e8;
+      --note-line: #f0d99e;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font: 16px/1.7 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .page { width: min(900px, calc(100% - 32px)); margin: 42px auto; }
+    header {
+      position: relative; overflow: hidden; color: #fff;
+      padding: clamp(28px, 5vw, 48px); margin-bottom: 22px;
+      border-radius: 22px;
+      background: linear-gradient(118deg, #5142c9 0%, #7162e8 48%, #a18af5 100%);
+      box-shadow: 0 16px 38px rgba(91, 73, 205, .22);
+    }
+    header::after {
+      content: ""; position: absolute; width: 280px; height: 280px;
+      right: -75px; top: -150px; border: 1px solid rgba(255,255,255,.19);
+      border-radius: 50%; box-shadow: 0 0 0 28px rgba(255,255,255,.045), 0 0 0 58px rgba(255,255,255,.035);
+      pointer-events: none;
+    }
+    .topline { color: rgba(255,255,255,.82); font-size: .76rem; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { position: relative; z-index: 1; margin: 12px 0 10px; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; letter-spacing: -.045em; }
+    .intro { position: relative; z-index: 1; max-width: 690px; color: rgba(255,255,255,.88); font-size: 1.02rem; }
+    .updated { position: relative; z-index: 1; color: rgba(255,255,255,.76); font-size: .86rem; margin-top: 20px; }
+    main { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: clamp(22px, 5vw, 48px); box-shadow: 0 12px 40px rgba(40, 32, 75, .055); }
+    section + section { border-top: 1px solid var(--line); margin-top: 30px; padding-top: 26px; }
+    h2 { font-size: 1.17rem; margin: 0 0 12px; letter-spacing: -.015em; }
+    p { margin: 0 0 12px; }
+    ul { margin: 8px 0 12px; padding-left: 22px; }
+    li { padding-left: 4px; margin: 6px 0; }
+    a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    .contact { background: var(--accent-soft); border: 1px solid #e3ddff; border-radius: 12px; padding: 16px 18px; margin-top: 16px; }
+    h2 { color: #38334f; }
+    a { font-weight: 600; }
+    a:hover { color: var(--accent-deep); }
+    ::selection { background: #ded8ff; color: #292044; }
+    .callout { background: var(--note); border: 1px solid var(--note-line); border-radius: 12px; padding: 16px 18px; margin: 22px 0 0; color: #59471f; font-size: .92rem; }
+    footer { text-align: center; color: var(--muted); font-size: .84rem; padding: 22px 8px; }
+    @media (max-width: 600px) {
+      .page { width: min(100% - 20px, 900px); margin: 16px auto; }
+      header { border-radius: 17px; padding: 28px 24px; }
+      main { border-radius: 16px; }
+    }
+  </style>
 </head>
 <body>
-<h1>Leave Hub privacy notice</h1>
-<p>Last updated 24 December 2026</p>
+  <div class="page">
+    <header>
+      <div class="topline">Leave Hub</div>
+      <h1>Privacy Notice</h1>
+      <p class="intro">This notice explains what information Leave Hub handles, why it is used, who can access it and what choices are available to you.</p>
+      <p class="updated">Last updated: 24 December 2026</p>
+    </header>
 
-<p>Leave Hub helps teams record and request time off. It is run by <strong>Michael Sirjoo</strong> in Trinidad and Tobago. Contact: <strong>privacy@chaosandcookies.app</strong>.</p>
+    <main>
+      <section>
+        <h2>1. Who we are</h2>
+        <p>Leave Hub is a team leave-management platform developed and operated under the brand Chaos & Cookies Studios, based in Trinidad and Tobago.</p>
+        <p>If you have a question or concern about privacy, contact us:</p>
+        <div class="contact"><strong>Email:</strong> <a href="mailto:privacy@chaosandcookies.app">privacy@chaosandcookies.app</a></div>
+      </section>
 
-<h2>What is stored</h2>
-<ul>
-  <li>Your email address, display name and password. The password is stored in scrambled form by our sign-in provider.</li>
-  <li>Team details: names, colours, regular days off and leave limits.</li>
-  <li>Leave and leave requests: dates, type and status. A leave type such as sick leave can reveal health information.</li>
-  <li>Notes and reasons entered about leave or about a day.</li>
-  <li>In-app alerts.</li>
-</ul>
+      <section>
+        <h2>2. Information we handle</h2>
+        <p>Depending on how your business uses Leave Hub, the information may include:</p>
+        <ul>
+          <li><strong>Account information:</strong> email address, display name and authentication information. Passwords are handled by our sign-in provider in hashed form; Leave Hub does not store or display your original password.</li>
+          <li><strong>Team information:</strong> employee names, calendar colours, regular days off and leave allowances or limits.</li>
+          <li><strong>Leave records and requests:</strong> dates, leave types, request status and related approval information.</li>
+          <li><strong>Notes and reasons:</strong> information users enter about a leave request or a particular day.</li>
+          <li><strong>In-app alerts:</strong> notifications about requests, approvals and other relevant activity.</li>
+          <li><strong>Saved preferences:</strong> settings such as your selected business, display theme and holiday preferences.</li>
+        </ul>
+        <p>Some leave types, notes or reasons — for example, sick leave — may reveal sensitive personal information. Leave Hub does not require employees to enter a medical diagnosis. Please avoid entering more personal or medical detail than is necessary.</p>
+      </section>
 
-<h2>Why</h2>
-<p>To show the team calendar, handle requests and approvals, keep count of leave, and tell people about requests and decisions.</p>
+      <section>
+        <h2>3. Why information is used</h2>
+        <p>Information is used to provide the Leave Hub service, including to:</p>
+        <ul>
+          <li>display team calendars and availability;</li>
+          <li>submit, review and manage leave requests;</li>
+          <li>record approvals and decisions;</li>
+          <li>calculate leave usage against available allowances;</li>
+          <li>send relevant in-app and email notifications; and</li>
+          <li>maintain, troubleshoot and protect the service.</li>
+        </ul>
+      </section>
 
-<h2>Who can see it</h2>
-<ul>
-  <li><strong>Owners and admins</strong> of a business see its leave records, requests and notes. Owners also see members' email addresses.</li>
-  <li><strong>Staff and viewers</strong> see team names, regular days off, leave limits and when colleagues are off. For colleagues, only vacation and casual leave are named. Other types show as "Off". You see your own leave in full.</li>
-  <li>The person who runs Leave Hub can access the database to operate and repair it.</li>
-  <li>Data is not sold, and there is no advertising.</li>
-</ul>
-<p>Your employer or manager decides what is entered about you. Ask them first about a record that looks wrong.</p>
+      <section>
+        <h2>4. Who can see information</h2>
+        <ul>
+          <li><strong>Business owners and admins</strong> can see the business's leave records, requests and notes. Business owners can also see members' email addresses.</li>
+          <li><strong>Staff and viewers</strong> can see team names, regular days off, leave limits and colleagues' availability. For colleagues, vacation and casual leave types are identified by name; other leave types are displayed as “Off”.</li>
+          <li><strong>Your own records</strong> are shown to you in full within the app.</li>
+          <li><strong>Leave Hub operator</strong> may access information in the underlying systems when reasonably necessary to operate, maintain, troubleshoot or secure the service.</li>
+        </ul>
+        <p>Your employer or the business's authorised managers decide what staff information is entered into the business workspace and how it is used for workplace administration. If a record about you appears incorrect, contact your manager or business owner. You can also contact Leave Hub about privacy or access concerns.</p>
+      </section>
 
-<h2>Services that handle data for us</h2>
-<ul>
-  <li>Supabase: database and sign-in.</li>
-  <li>Vercel: hosts the website.</li>
-  <li>Resend: sends emails, including names, leave types and dates in request alerts.</li>
-  <li>Cloudflare: manages the web address.</li>
-  <li>Nager.Date: supplies public holiday lists. Your browser asks it for a country and year.</li>
-</ul>
-<p>These services may store or process data outside Trinidad and Tobago.</p>
+      <section>
+        <h2>5. Service providers</h2>
+        <p>Leave Hub uses third-party providers to operate parts of the service:</p>
+        <ul>
+          <li><strong>Supabase:</strong> database and user authentication.</li>
+          <li><strong>Vercel:</strong> website hosting and delivery.</li>
+          <li><strong>Resend:</strong> email delivery. Request and approval emails may include names, leave types and dates so recipients can understand the relevant notification.</li>
+          <li><strong>Cloudflare:</strong> services that help manage and protect the web address and website traffic.</li>
+          <li><strong>Nager.Date:</strong> public holiday information. Your browser requests holiday data using a country and year.</li>
+        </ul>
+        <p>These providers process information as needed to provide their services. Their systems may be located outside Trinidad and Tobago, so information may be processed or stored in other countries. Each provider has its own privacy and security practices.</p>
+      </section>
 
-<h2>On your device</h2>
-<p>Your browser keeps what is needed to stay signed in and to remember your theme, chosen business and holiday list.</p>
+      <section>
+        <h2>6. Information on your device</h2>
+        <p>Your browser stores information needed for the app to work, such as sign-in session information and preferences including your theme, selected business and holiday list. These items help keep you signed in and remember your choices.</p>
+      </section>
 
-<h2>How long it is kept</h2>
-<p>Records are kept until a manager or owner deletes them, or until you or the business owner ask for them to be removed. Archiving a person keeps their history. Backup files downloaded by an owner are kept by that owner.</p>
+      <section>
+        <h2>7. Data security</h2>
+        <p>We use access controls and other reasonable safeguards intended to protect information handled by Leave Hub against unauthorised access, alteration, disclosure or loss. No website or electronic storage system can be guaranteed to be completely secure.</p>
+      </section>
 
-<h2>Your choices</h2>
-<p>You can ask to see, correct or delete information about you by writing to the contact above. Some records may need the business owner's agreement, because they are also the business's staff records.</p>
+      <section>
+        <h2>8. How long information is kept</h2>
+        <p>Business records are generally kept until the business owner or an authorised manager deletes them, or a removal request is handled. Archiving an employee does not itself delete that employee's historical records.</p>
+        <p>Copies of reports or backups downloaded by a business owner are controlled by that business owner. Information held in system backups may not disappear immediately when a record is deleted from the live service.</p>
+        <p><strong>Review before publishing:</strong> Add your actual backup-retention period and deletion timetable here if you have established them. Do not promise immediate or permanent deletion unless your systems and provider arrangements support it.</p>
+      </section>
 
-<p><a href="/">Back to Leave Hub</a></p>
+      <section>
+        <h2>9. Your choices and privacy requests</h2>
+        <p>You can contact us to ask about accessing, correcting or deleting personal information associated with your use of Leave Hub. Email <a href="mailto:privacy@chaosandcookies.app">privacy@chaosandcookies.app</a> and explain what information or record your request concerns.</p>
+        <p>Some information is entered and managed by your employer and may also form part of the business's employment or operational records. We may need to involve the business owner or confirm their authority before changing or deleting those records. We will consider requests in light of the circumstances and any applicable legal or operational requirements.</p>
+        <p>You can also ask your business owner or manager to correct a workplace record in the first instance.</p>
+      </section>
+
+      <section>
+        <h2>10. Changes to this notice</h2>
+        <p>We may update this notice as Leave Hub changes. The latest version will be made available through the service, with its updated date shown at the top.</p>
+      </section>
+
+      <section>
+        <h2>11. Contact us</h2>
+        <p>For privacy questions, concerns or requests, contact:</p>
+        <div class="contact">
+          <strong>Chaos & Cookies Studios</strong><br>
+          Leave Hub<br>
+          Trinidad and Tobago<br>
+          <a href="mailto:privacy@chaosandcookies.app">privacy@chaosandcookies.app</a>
+        </div>
+      </section>
+
+          </main>
+    <footer>Leave Hub · Privacy Notice</footer>
+  </div>
 </body>
 </html>
