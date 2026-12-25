@@ -937,6 +937,7 @@ export default function App({ workspace, role, userId, switcher, onSignOut, disp
           unread={rq.unread}
           onOpen={(kind) => setModal({ kind })}
           onYear={() => setOverview(true)}
+          workspace={workspace}
         />
       )}
 

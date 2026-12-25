@@ -1,3 +1,4 @@
+import AccountActions from "./AccountActions";
 const initialsOf = (name) =>
   (name || "")
     .split(/\s+/)
@@ -8,7 +9,7 @@ const initialsOf = (name) =>
     .toUpperCase() || "?";
 
 export default function Profile({
-    workspaceName, role, canEdit, isOwner, unread, displayName, onOpen, onYear, onName, onNotes, onBackupCsv, onBackupFull,
+    workspace, workspaceName, role, canEdit, isOwner, unread, displayName, onOpen, onYear, onName, onNotes, onBackupCsv, onBackupFull,
 }) {
   const items = [
     ["Alerts" + (unread > 0 ? ` (${unread})` : ""), () => onOpen("alerts")],
@@ -44,7 +45,7 @@ export default function Profile({
           </button>
         ))}
       </div>
-
+<AccountActions workspace={workspace} isOwner={isOwner} />
       <p className="muted" style={{ textTransform: "none" }}>
         Use the dropdown at the very top to switch business, and Sign out there too.
       </p>
