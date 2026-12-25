@@ -11,14 +11,10 @@
       --page: #f3f1f8;
       --surface: #ffffff;
       --ink: #20202b;
-      --muted: #707083;
+      --muted: #5f5f72;
       --line: #e8e4ef;
-      --accent: #7162e8;
-      --accent-deep: #5142c9;
+      --accent: #5142c9;
       --accent-soft: #f0edff;
-      --note: #fff8e8;
-      --note-line: #f0d99e;
-      --radius: 16px;
     }
     * { box-sizing: border-box; }
     body {
@@ -41,24 +37,22 @@
       border-radius: 50%; box-shadow: 0 0 0 28px rgba(255,255,255,.045), 0 0 0 58px rgba(255,255,255,.035);
       pointer-events: none;
     }
-    .topline { color: rgba(255,255,255,.82); font-size: .76rem; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
-    h1 { position: relative; z-index: 1; margin: 12px 0 10px; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; letter-spacing: -.045em; }
-    .intro { position: relative; z-index: 1; max-width: 690px; color: rgba(255,255,255,.88); font-size: 1.02rem; }
-    .updated { position: relative; z-index: 1; color: rgba(255,255,255,.76); font-size: .86rem; margin-top: 20px; }
+    .topline { font-size: .95rem; font-weight: 700; }
+    h1 { margin: 12px 0 10px; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; letter-spacing: -.045em; }
+    .intro { max-width: 690px; font-size: 1.02rem; }
+    .updated { font-size: .86rem; margin-top: 20px; }
     main { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: clamp(22px, 5vw, 48px); box-shadow: 0 12px 40px rgba(40, 32, 75, .055); }
     section + section { border-top: 1px solid var(--line); margin-top: 30px; padding-top: 26px; }
-    h2 { font-size: 1.17rem; margin: 0 0 12px; letter-spacing: -.015em; }
+    h2 { font-size: 1.17rem; margin: 0 0 12px; letter-spacing: -.015em; color: #38334f; }
     p { margin: 0 0 12px; }
     ul { margin: 8px 0 12px; padding-left: 22px; }
     li { padding-left: 4px; margin: 6px 0; }
-    a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
-    .contact { background: var(--accent-soft); border: 1px solid #e3ddff; border-radius: 12px; padding: 16px 18px; margin-top: 16px; }
-    h2 { color: #38334f; }
-    a { font-weight: 600; }
-    a:hover { color: var(--accent-deep); }
+    a { color: var(--accent); font-weight: 600; text-underline-offset: 3px; overflow-wrap: anywhere; }
+    .contact, .glance { background: var(--accent-soft); border: 1px solid #e3ddff; border-radius: 12px; padding: 16px 18px; margin-top: 16px; }
+    .glance { margin: 0 0 30px; }
+    .glance ul { margin-bottom: 0; }
     ::selection { background: #ded8ff; color: #292044; }
-    .callout { background: var(--note); border: 1px solid var(--note-line); border-radius: 12px; padding: 16px 18px; margin: 22px 0 0; color: #59471f; font-size: .92rem; }
-    footer { text-align: center; color: var(--muted); font-size: .84rem; padding: 22px 8px; }
+    footer { text-align: center; color: var(--muted); font-size: .9rem; padding: 22px 8px; }
     @media (max-width: 600px) {
       .page { width: min(100% - 20px, 900px); margin: 16px auto; }
       header { border-radius: 17px; padding: 28px 24px; }
@@ -72,13 +66,23 @@
       <div class="topline">Leave Hub</div>
       <h1>Privacy Notice</h1>
       <p class="intro">This notice explains what information Leave Hub handles, why it is used, who can access it and what choices are available to you.</p>
-      <p class="updated">Last updated: 24 December 2026</p>
+      <p class="updated">Last updated: 25 December 2026</p>
     </header>
 
     <main>
+      <div class="glance">
+        <h2>At a glance</h2>
+        <ul>
+          <li>Leave Hub uses your information to run team calendars, leave requests and approvals.</li>
+          <li>Business owners and admins can see the business's leave records and notes. Staff and viewers see less about colleagues.</li>
+          <li>Outside companies help us host the app, store data and send email.</li>
+          <li>You can ask about your information at <a href="mailto:privacy@chaosandcookies.app">privacy@chaosandcookies.app</a>.</li>
+        </ul>
+      </div>
+
       <section>
         <h2>1. Who we are</h2>
-        <p>Leave Hub is a team leave-management platform developed and operated under the brand Chaos & Cookies Studios, based in Trinidad and Tobago.</p>
+        <p>Leave Hub is a team leave-management platform developed and operated under the brand Chaos &amp; Cookies Studios, based in Trinidad and Tobago.</p>
         <p>If you have a question or concern about privacy, contact us:</p>
         <div class="contact"><strong>Email:</strong> <a href="mailto:privacy@chaosandcookies.app">privacy@chaosandcookies.app</a></div>
       </section>
@@ -91,10 +95,11 @@
           <li><strong>Team information:</strong> employee names, calendar colours, regular days off and leave allowances or limits.</li>
           <li><strong>Leave records and requests:</strong> dates, leave types, request status and related approval information.</li>
           <li><strong>Notes and reasons:</strong> information users enter about a leave request or a particular day.</li>
-          <li><strong>In-app alerts:</strong> notifications about requests, approvals and other relevant activity.</li>
+          <li><strong>Alerts:</strong> notifications about requests, approvals and other relevant activity.</li>
           <li><strong>Saved preferences:</strong> settings such as your selected business, display theme and holiday preferences.</li>
+          <li><strong>Privacy emails:</strong> your email address and whatever you include when you write to us.</li>
         </ul>
-        <p>Some leave types, notes or reasons — for example, sick leave — may reveal sensitive personal information. Leave Hub does not require employees to enter a medical diagnosis. Please avoid entering more personal or medical detail than is necessary.</p>
+        <p>Some leave types, notes or reasons (for example, sick leave) may reveal sensitive personal information. Leave Hub does not require employees to enter a medical diagnosis. Please avoid entering more personal or medical detail than is necessary.</p>
       </section>
 
       <section>
@@ -105,7 +110,8 @@
           <li>submit, review and manage leave requests;</li>
           <li>record approvals and decisions;</li>
           <li>calculate leave usage against available allowances;</li>
-          <li>send relevant in-app and email notifications; and</li>
+          <li>send relevant in-app and email notifications;</li>
+          <li>respond to your questions and privacy requests; and</li>
           <li>maintain, troubleshoot and protect the service.</li>
         </ul>
       </section>
@@ -128,7 +134,8 @@
           <li><strong>Supabase:</strong> database and user authentication.</li>
           <li><strong>Vercel:</strong> website hosting and delivery.</li>
           <li><strong>Resend:</strong> email delivery. Request and approval emails may include names, leave types and dates so recipients can understand the relevant notification.</li>
-          <li><strong>Cloudflare:</strong> services that help manage and protect the web address and website traffic.</li>
+          <li><strong>Cloudflare:</strong> services that help manage and protect the web address and website traffic, and forwarding of emails sent to our privacy address.</li>
+          <li><strong>The operator's email provider:</strong> receives and stores forwarded privacy emails.</li>
           <li><strong>Nager.Date:</strong> public holiday information. Your browser requests holiday data using a country and year.</li>
         </ul>
         <p>These providers process information as needed to provide their services. Their systems may be located outside Trinidad and Tobago, so information may be processed or stored in other countries. Each provider has its own privacy and security practices.</p>
@@ -148,7 +155,7 @@
         <h2>8. How long information is kept</h2>
         <p>Business records are generally kept until the business owner or an authorised manager deletes them, or a removal request is handled. Archiving an employee does not itself delete that employee's historical records.</p>
         <p>Copies of reports or backups downloaded by a business owner are controlled by that business owner. Information held in system backups may not disappear immediately when a record is deleted from the live service.</p>
-        <p><strong>Review before publishing:</strong> Add your actual backup-retention period and deletion timetable here if you have established them. Do not promise immediate or permanent deletion unless your systems and provider arrangements support it.</p>
+        <p>We have not set a fixed retention period for system backups. You can contact us to ask about deletion of your information.</p>
       </section>
 
       <section>
@@ -167,15 +174,14 @@
         <h2>11. Contact us</h2>
         <p>For privacy questions, concerns or requests, contact:</p>
         <div class="contact">
-          <strong>Chaos & Cookies Studios</strong><br>
+          <strong>Chaos &amp; Cookies Studios</strong><br>
           Leave Hub<br>
           Trinidad and Tobago<br>
           <a href="mailto:privacy@chaosandcookies.app">privacy@chaosandcookies.app</a>
         </div>
       </section>
-
-          </main>
-    <footer>Leave Hub · Privacy Notice</footer>
+    </main>
+    <footer><a href="/">Back to Leave Hub</a></footer>
   </div>
 </body>
 </html>
