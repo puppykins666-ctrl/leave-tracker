@@ -26,6 +26,7 @@ import Calendar from "./Calendar";
 import { Garland, Wreath } from "./Festive";
 import { loadTheme, applyTheme } from "./themeStore";
 import { toKey, parseKey, dayOfWeek, formatDate, eachDay, highlightStyle } from "./helpers";
+import useBackButton from "./useBackButton";
 
 const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
 const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -325,6 +326,7 @@ export default function App({ workspace, role, userId, switcher, onSignOut, disp
   const [theme, setTheme] = useState(loadTheme);
   const isDesktop = useIsDesktop();
     const hasRoom = useIsDesktop(1280);
+    useBackButton({ tab, setTab, modal, setModal, selected, setSelected, overview, setOverview });
 
   function changeTheme(t) {
     setTheme(t);
