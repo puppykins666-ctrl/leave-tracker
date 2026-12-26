@@ -1,4 +1,7 @@
 import { supabase } from "./supabase";
+import { Capacitor } from "@capacitor/core";
+import { Filesystem, Directory, Encoding } from "@capacitor/filesystem";
+import { Share } from "@capacitor/share";
 
 const PAGE = 1000; // Supabase returns at most this many rows per request
 
@@ -36,7 +39,22 @@ async function collect(workspace) {
   return { employees, leave, leave_notes, day_notes, leave_types, holidays, leave_requests, members };
 }
 
-function save(filename, text, type) {
+async function save(filename, text, type) {
+  if (Capacitor.isNativePlatform()) {
+    const { uri } = await Filesystem.writeFile({
+      path: filename,
+      data: text,
+      directory: Directory.Cache,
+      encoding: Encoding.UTF8,
+    });
+    try {
+      await Share.share({ title: filename, files: [uri] });
+    } catch (e) {
+      if (!/cancel/i.test(e.message)) throw e; // closing the menu is fine
+    }
+    return;
+  }
+
   const url = URL.createObjectURL(new Blob([text], { type }));
   const a = document.createElement("a");
   a.href = url;
@@ -72,12 +90,12 @@ export async function downloadLeaveCsv(workspace) {
       .map((l) => [names[l.employee_id], l.type, l.start_date, l.end_date, l.portion, notes[l.id]]),
   ];
   const csv = "\uFEFF" + rows.map((r) => r.map(cell).join(",")).join("\r\n");
-  save(fileName(workspace, "csv"), csv, "text/csv;charset=utf-8");
+  await save(fileName(workspace, "csv"), csv, "text/csv;charset=utf-8");
 }
 
 // Everything, for rebuilding the data if something goes wrong
 export async function downloadFullBackup(workspace) {
   const data = await collect(workspace);
   const body = { exported_at: new Date().toISOString(), workspace, ...data };
-  save(fileName(workspace, "json"), JSON.stringify(body, null, 2), "application/json");
+  await save(fileName(workspace, "json"), JSON.stringify(body, null, 2), "application/json");
 }

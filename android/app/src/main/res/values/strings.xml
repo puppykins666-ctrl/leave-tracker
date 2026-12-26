@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Leave Hub</string>
+    <string name="title_activity_main">Leave Hub</string>
+    <string name="package_name">app.chaosandcookies.leavehub</string>
+    <string name="custom_url_scheme">app.chaosandcookies.leavehub</string>
+</resources>
