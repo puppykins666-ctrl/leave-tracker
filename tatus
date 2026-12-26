@@ -1,0 +1,11 @@
+[33mcommit 501a7b5237e8f86e0addc8bd4517f72a74fdcaf4[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m
+Author: Michael <puppykins666@gmail.com>
+Date:   Sat Dec 26 12:17:33 2026 -0400
+
+    Add Back Function
+
+ public/icon-192.png      | Bin [31m46833[m -> [32m47709[m bytes
+ public/icon-512.png      | Bin [31m178582[m -> [32m190127[m bytes
+ src/App.jsx              |   2 [32m++[m
+ src/src/useBackButton.js |  52 [32m+++++++++++++++++++++++++++++++++++++++++++++++[m
+ 4 files changed, 54 insertions(+)
