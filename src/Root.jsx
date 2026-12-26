@@ -8,6 +8,7 @@ import Waiting from "./Waiting";
 import WorkspaceSwitcher from "./WorkspaceSwitcher";
 import useWorkspaceAlerts from "./useWorkspaceAlerts";
 import useIsDesktop from "./useIsDesktop";
+import Splash from "./Splash";
 
 export default function Root() {
   const [session, setSession] = useState(undefined); // undefined = still checking
@@ -83,7 +84,7 @@ export default function Root() {
     setCurrentId(id);
   }
 
-  if (session === undefined) return null;
+  if (session === undefined) return <Splash />;
     if (!session) return (
     <>
       <Auth />
@@ -92,7 +93,7 @@ export default function Root() {
   );
   if (recovering) return <ResetPassword onDone={() => setRecovering(false)} />;
   if (loadError) return <div className="app"><p className="preview warn">{loadError}</p></div>;
-  if (memberships === null) return <div className="app"><p className="muted">Loading...</p></div>;
+  if (memberships === null) return <Splash />;
 
   if (creating) {
     return (
