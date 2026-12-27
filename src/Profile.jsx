@@ -19,6 +19,7 @@ export default function Profile({
     ["Public holidays", () => onOpen("holidays")],
     ["Theme", () => onOpen("theme")],
         ["Privacy notice", () => window.open("/privacy.html", "_blank")],
+        ["Terms of Use", () => window.open("/terms.html", "_blank")],
     ...(canEdit ? [["Manage people", () => onOpen("people")], ["Leave types and limits", () => onOpen("types")]] : []),
     ...(isOwner ? [["Members and roles", () => onOpen("members")]] : []),
         ...(isOwner ? [["Download leave records", onBackupCsv], ["Download full backup", onBackupFull]] : []),
