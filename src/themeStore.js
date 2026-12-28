@@ -25,4 +25,7 @@ export function applyTheme(t) {
   } catch {
     /* ignore */
   }
+    const bg = getComputedStyle(root).getPropertyValue("--bg").trim();
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta && bg) meta.content = bg;
 }
