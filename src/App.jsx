@@ -27,6 +27,7 @@ import { Garland, Wreath } from "./Festive";
 import { loadTheme, applyTheme } from "./themeStore";
 import { toKey, parseKey, dayOfWeek, formatDate, eachDay, highlightStyle } from "./helpers";
 import useBackButton from "./useBackButton";
+import Splash from "./Splash";
 
 const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
 const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -810,14 +811,7 @@ export default function App({ workspace, role, userId, switcher, onSignOut, disp
   const noteDates = new Set(dayNotes.map((n) => n.date));
   const monthName = new Date(year, month, 1).toLocaleString("default", { month: "long" });
 
-  if (loading) {
-    return (
-      <div className="app">
-        <p className="muted">Loading...</p>
-        {error && <p className="preview warn">{error}</p>}
-      </div>
-    );
-  }
+ if (loading) return <Splash progress={90} />;
 
   // One calendar, used on the Calendar tab and (on desktop) inside the Dashboard
   const calendarEl = (

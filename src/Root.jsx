@@ -85,7 +85,7 @@ export default function Root() {
     setCurrentId(id);
   }
 
-  if (session === undefined) return <Splash />;
+  if (session === undefined) return <Splash progress={30} />;
     if (!session) return (
     <>
       <Auth />
@@ -94,7 +94,7 @@ export default function Root() {
   );
   if (recovering) return <ResetPassword onDone={() => setRecovering(false)} />;
   if (loadError) return <div className="app"><p className="preview warn">{loadError}</p></div>;
-  if (memberships === null) return <Splash />;
+  if (memberships === null) return <Splash progress={60} />;
 
   if (creating) {
     return (
