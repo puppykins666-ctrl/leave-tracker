@@ -3344,3 +3344,9 @@ p.muted {
 :root[data-festive="off"][data-theme="dark"] .chip-e {
   background: color-mix(in srgb, var(--c) 34%, var(--surface));
 }
+
+:root[data-festive="on"] .tcell.picked {
+  outline-color: #e8b84a;
+  box-shadow: 0 0 12px rgba(232, 184, 74, 0.6);
+}
+:root[data-festive="on"] .note-indicator { color: #e8b84a; }
