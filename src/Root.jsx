@@ -9,6 +9,7 @@ import WorkspaceSwitcher from "./WorkspaceSwitcher";
 import useWorkspaceAlerts from "./useWorkspaceAlerts";
 import useIsDesktop from "./useIsDesktop";
 import Splash from "./Splash";
+import UpdateBanner from "./UpdateBanner";
 
 export default function Root() {
   const [session, setSession] = useState(undefined); // undefined = still checking
@@ -131,7 +132,7 @@ export default function Root() {
   );
 
   return (
-    <>
+    <><UpdateBanner />
       {!isDesktop && (
         <div className="account-bar">
           {switcher}
