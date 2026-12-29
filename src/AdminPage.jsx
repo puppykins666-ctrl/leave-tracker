@@ -13,6 +13,9 @@ const css = `
 .adm-top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 18px; }
 .adm-top h1 { margin: 0 auto 0 0; font-size: 1.6rem; }
 .adm input, .adm select { background: #17120f; border: 1px solid #46322a; border-radius: 8px; padding: 9px 12px; }
+.adm-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 8px; }
+.adm-stats > div { background: #17120f; border: 1px solid #3a2a20; border-radius: 12px; padding: 14px; }
+.adm-stats strong { display: block; font-size: 1.5rem; }
 .adm-panels { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); align-items: start; }
 .adm section { background: #17120f; border: 1px solid #3a2a20; border-radius: 14px; }
 .adm section h3 { margin: 0; padding: 16px 18px; }
@@ -33,6 +36,7 @@ const css = `
 export default function AdminPage() {
   const [plans, setPlans] = useState([]);
   const [users, setUsers] = useState([]);
+  const [log, setLog] = useState([]);
   const [message, setMessage] = useState("");
   const [loaded, setLoaded] = useState(false);
   const [view, setView] = useState("overview");
@@ -49,6 +53,8 @@ export default function AdminPage() {
     if (failed) return setMessage(failed.message);
     setPlans(p.data);
     setUsers(u.data);
+    const l = await supabase.rpc("admin_list_log");
+    if (!l.error) setLog(l.data);
   }
 
   useEffect(() => { load(); }, []);
@@ -85,12 +91,24 @@ export default function AdminPage() {
   const shownUsers = users.filter((u) => u.email.toLowerCase().includes(q));
   const monthly = plans.filter((r) => r.plan === "standard").reduce((sum, r) => sum + r.staff * 1.25, 0);
 
+  const count = (plan) => plans.filter((r) => r.plan === plan).length;
+  const totals = [
+    ["Businesses", plans.length],
+    ["Accounts", users.length],
+    ["Employees", plans.reduce((sum, r) => sum + Number(r.staff), 0)],
+    ["Standard", count("standard")],
+    ["Free", count("free")],
+    ["Complimentary", count("complimentary")],
+    ["Potential monthly", `US$${monthly.toFixed(2)}`],
+  ];
+  const date = (d) => (d ? new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "Never");
+
   return (
     <div className="adm">
       <style>{css}</style>
       <aside>
         <h2><img src="/icon-192.png" alt="" width="30" height="30" />Leave Hub</h2>
-        {["overview", "businesses", "accounts"].map((v) => (
+        {["overview", "businesses", "accounts", "activity"].map((v) => (
           <button key={v} className={view === v ? "on" : ""} onClick={() => setView(v)}>
             {v[0].toUpperCase() + v.slice(1)}
           </button>
@@ -110,10 +128,34 @@ export default function AdminPage() {
           </select>
         </div>
         {message && <p role="status">{message}</p>}
-        <p>Potential monthly total: US${monthly.toFixed(2)} <small>Based on Standard plans. Not payments received.</small></p>
+        {view === "overview" && (
+          <>
+            <div className="adm-stats">
+              {totals.map(([label, value]) => (
+                <div key={label}><strong>{value}</strong><small>{label}</small></div>
+              ))}
+            </div>
+            <small>Potential monthly is based on Standard plans, not payments received.</small>
+            <br />
+          </>
+        )}
 
         <div className="adm-panels">
-          {view !== "accounts" && (
+          {view === "activity" && (
+            <section>
+              <h3>Activity (latest 100)</h3>
+              {log.length === 0 && <div className="adm-row">Nothing recorded yet.</div>}
+              {log.map((l) => (
+                <div key={l.id} className="adm-row">
+                  <div>
+                    <strong>{l.action}</strong>: {l.target}
+                    <small>{new Date(l.happened_at).toLocaleString("en-GB")} · {l.actor}</small>
+                  </div>
+                </div>
+              ))}
+            </section>
+          )}
+          {(view === "overview" || view === "businesses") && (
             <section>
               <h3>Businesses ({shownPlans.length})</h3>
               {shownPlans.map((r) => (
@@ -136,7 +178,7 @@ export default function AdminPage() {
               ))}
             </section>
           )}
-          {view !== "businesses" && (
+          {(view === "overview" || view === "accounts") && (
             <section>
               <h3>Accounts ({shownUsers.length})</h3>
               {shownUsers.map((u) => (
@@ -144,6 +186,7 @@ export default function AdminPage() {
                   <div>
                     {u.email}
                     <small>{Number(u.owns) > 0 ? `Owns ${u.owns}` : "No business owned"}</small>
+                    <small>Joined {date(u.created_at)} · Last sign-in {date(u.last_sign_in_at)}</small>
                   </div>
                   <button className="del" onClick={() => deleteUser(u)}>Delete</button>
                 </div>
