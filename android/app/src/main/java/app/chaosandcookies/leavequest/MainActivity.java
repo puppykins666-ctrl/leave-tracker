@@ -1,4 +1,4 @@
-package app.chaosandcookies.LeaveQuest;
+package app.chaosandcookies.leavequest;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

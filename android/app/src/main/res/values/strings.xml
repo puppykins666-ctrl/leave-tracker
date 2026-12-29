@@ -2,6 +2,6 @@
 <resources>
     <string name="app_name">LeaveQuest</string>
     <string name="title_activity_main">LeaveQuest</string>
-    <string name="package_name">app.chaosandcookies.LeaveQuest</string>
-    <string name="custom_url_scheme">app.chaosandcookies.LeaveQuest</string>
+    <string name="package_name">app.chaosandcookies.leavequest</string>
+    <string name="custom_url_scheme">app.chaosandcookies.leavequest</string>
 </resources>

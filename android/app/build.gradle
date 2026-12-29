@@ -8,10 +8,10 @@ def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
 android {
-    namespace = "app.chaosandcookies.leavehub"
+    namespace = "app.chaosandcookies.leavequest"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "app.chaosandcookies.leavehub"
+        applicationId "app.chaosandcookies.leavequest"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
         versionName "1.0"
