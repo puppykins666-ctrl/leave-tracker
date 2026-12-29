@@ -90,7 +90,10 @@ export default function Root() {
     if (!session) return (
     <>
       <Auth />
-      <p style={{ textAlign: "center" }}><a href="/privacy.html" style={{ color: "var(--muted)" }}>Privacy notice</a></p>
+      <p style={{ textAlign: "center", textTransform: "none" }} className="muted">
+  By using LeaveQuest you agree to the <a href="/terms.html">Terms of Use</a>.{" "}
+  <a href="/privacy.html">Privacy notice</a>
+</p>
     </>
   );
   if (recovering) return <ResetPassword onDone={() => setRecovering(false)} />;
