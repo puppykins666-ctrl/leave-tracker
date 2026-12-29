@@ -59,8 +59,7 @@ export default function AdminPage() {
     load();
   }
 
-  function changePlan(r) {
-    const next = r.plan === "free" ? "standard" : "free";
+  function changePlan(r, next) {
     if (window.confirm(`Change ${r.name} to ${next}?`)) run("admin_set_plan", { ws: r.id, new_plan: next });
   }
 
@@ -107,6 +106,7 @@ export default function AdminPage() {
             <option value="all">All plans</option>
             <option value="standard">Standard</option>
             <option value="free">Free</option>
+            <option value="complimentary">Complimentary</option>
           </select>
         </div>
         {message && <p role="status">{message}</p>}
@@ -126,9 +126,11 @@ export default function AdminPage() {
                       {r.plan === "standard" && ` · US$${(r.staff * 1.25).toFixed(2)}/mo`}
                     </small>
                   </div>
-                  <button className="plan" onClick={() => changePlan(r)}>
-                    {r.plan === "free" ? "Upgrade" : "Set to Free"}
-                  </button>
+                  <select aria-label={`Plan for ${r.name}`} value={r.plan} onChange={(e) => changePlan(r, e.target.value)}>
+                    <option value="free">Free</option>
+                    <option value="standard">Standard</option>
+                    <option value="complimentary">Complimentary</option>
+                  </select>
                   <button className="del" onClick={() => deleteBusiness(r)}>Delete</button>
                 </div>
               ))}
