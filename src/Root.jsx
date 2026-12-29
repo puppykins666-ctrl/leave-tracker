@@ -10,6 +10,7 @@ import useWorkspaceAlerts from "./useWorkspaceAlerts";
 import useIsDesktop from "./useIsDesktop";
 import Splash from "./Splash";
 import UpdateBanner from "./UpdateBanner";
+import AdminPage from "./AdminPage";
 
 export default function Root() {
   const [session, setSession] = useState(undefined); // undefined = still checking
@@ -93,6 +94,7 @@ export default function Root() {
     </>
   );
   if (recovering) return <ResetPassword onDone={() => setRecovering(false)} />;
+  if (window.location.pathname === "/admin") return <AdminPage />;
   if (loadError) return <div className="app"><p className="preview warn">{loadError}</p></div>;
   if (memberships === null) return <Splash progress={60} />;
 
