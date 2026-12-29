@@ -1,6 +1,6 @@
 {
-  "name": "Leave Hub",
-  "short_name": "Leave Hub",
+  "name": "LeaveQuest",
+  "short_name": "LeaveQuest",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0e0b09.",

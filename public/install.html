@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Install Leave Hub</title>
+  <title>Install LeaveQuest</title>
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
   <meta name="theme-color" content="#0e0b09">
@@ -20,7 +20,7 @@
 <body>
   <main>
     <img src="/icon-192.png?v=2" alt="">
-    <h1>Install Leave Hub</h1>
+    <h1>Install LeaveQuest</h1>
     <p>Add it to your phone, tablet or computer.</p>
     <button id="install">Install app</button>
     <div id="help" hidden></div>
@@ -39,7 +39,7 @@
     });
     window.addEventListener("appinstalled", () => {
       button.hidden = true;
-      show("Installed. Look for Leave Hub with your other apps.");
+      show("Installed. Look for LeaveQuest with your other apps.");
     });
 
     function show(text) {

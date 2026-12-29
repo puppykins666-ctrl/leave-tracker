@@ -81,7 +81,7 @@ export default function AdminPage() {
 
   if (!loaded) return null;
   if (!message && users.length === 0) {
-    return <div className="app"><h2>Page not found</h2><a className="link" href="/">Back to Leave Hub</a></div>;
+    return <div className="app"><h2>Page not found</h2><a className="link" href="/">Back to LeaveQuest</a></div>;
   }
 
   const q = query.trim().toLowerCase();
@@ -107,7 +107,7 @@ export default function AdminPage() {
     <div className="adm">
       <style>{css}</style>
       <aside>
-        <h2><img src="/icon-192.png" alt="" width="30" height="30" />Leave Hub</h2>
+        <h2><img src="/icon-192.png" alt="" width="30" height="30" />LeaveQuest</h2>
         {["overview", "businesses", "accounts", "activity"].map((v) => (
           <button key={v} className={view === v ? "on" : ""} onClick={() => setView(v)}>
             {v[0].toUpperCase() + v.slice(1)}

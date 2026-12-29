@@ -19,7 +19,7 @@ export default function Sidebar({
       <div className="side-brand">
         <div className="brand-mark"><CalendarDays /></div>
         <div>
-          <div className="brand-name">Leave<span>Hub</span></div>
+          <div className="brand-name">Leave<span>Quest</span></div>
           <div className="brand-sub">Plan • Manage • Stay Organised</div>
         </div>
       </div>

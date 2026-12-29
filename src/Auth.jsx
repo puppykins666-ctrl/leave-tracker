@@ -40,7 +40,7 @@ export default function Auth() {
 
   return (
     <div className="app auth">
-      <h1>Leave Hub</h1>
+      <h1>LeaveQuest</h1>
       <p className="muted">{titles[mode]}</p>
 
       <div className="field">

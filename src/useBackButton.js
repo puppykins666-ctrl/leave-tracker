@@ -28,7 +28,7 @@ export default function useBackButton({ tab, setTab, modal, setModal, selected, 
   useEffect(() => {
     if (ignore.current) return;
     if (depth > pushed.current) {
-      for (let i = pushed.current; i < depth; i++) window.history.pushState({ leaveHub: i + 1 }, "");
+      for (let i = pushed.current; i < depth; i++) window.history.pushState({ LeaveQuest: i + 1 }, "");
     } else if (depth < pushed.current) {
       ignore.current = true; // closed with an on-screen button
       window.history.go(depth - pushed.current);

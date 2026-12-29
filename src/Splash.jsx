@@ -62,7 +62,7 @@ export default function Splash({ progress = 30 }) {
         <rect x="270" y="310" width="216" height="216" rx="50" fill="#c8693f" opacity=".7" filter="url(#sp-glow)" />
         <image href="/icon-512.png" x="258" y="298" width="240" height="240" />
 
-        <text x="378" y="672" fontSize="82" fontWeight="700" fill="#f5ede4">Leave <tspan fill="#f5ede4">Hub</tspan></text>
+        <text x="378" y="672" fontSize="82" fontWeight="700" fill="#f5ede4">Leave<tspan fill="#f5ede4">Quest</tspan></text>
         <text x="378" y="723" fontSize="29" fill="#b8a294">Plan • Manage • Stay Organized</text>
 
         <g fill="none" stroke="#a8553a" strokeOpacity=".2" strokeWidth="1.5">

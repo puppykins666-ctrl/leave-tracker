@@ -68,7 +68,7 @@ async function save(filename, text, type) {
 const fileName = (workspace, ext) => {
   const name = workspace.name.replace(/[^a-z0-9]+/gi, "-");
   const day = new Date().toLocaleDateString("en-CA"); // 2026-12-23
-  return `leavehub-${name}-${day}.${ext}`;
+  return `LeaveQuest-${name}-${day}.${ext}`;
 };
 
 // Quote each cell, and stop spreadsheets treating typed text as a formula
