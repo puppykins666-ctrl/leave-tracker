@@ -35,6 +35,20 @@ export default function AccountActions({ workspace, isOwner }) {
     window.location.reload();
   }
 
+    async function renameBusiness() {
+    setBusy(true);
+    const { data, error } = await supabase
+      .from("workspaces")
+      .update({ name: value.trim() })
+      .eq("id", workspace.id)
+      .select("id");
+    if (error || !data?.length) {
+      setMessage(error?.message ?? "The name was not changed.");
+      return setBusy(false);
+    }
+    window.location.reload();
+  }
+
   async function deleteBusiness() {
     setBusy(true);
     const { data, error } = await supabase
@@ -68,13 +82,20 @@ export default function AccountActions({ workspace, isOwner }) {
       <strong>Account</strong>
 
       {isOwner && (
-        <>
+        <>          
+        <p><button className="link" onClick={() => show("rename")}>Rename business</button></p>
           <p><button className="link" onClick={() => show("transfer")}>Transfer ownership</button></p>
           <p><button className="link" onClick={() => show("business")}>Delete business</button></p>
         </>
       )}
       <p><button className="link" onClick={() => show("account")}>Delete my account</button></p>
-
+      {open === "rename" && (
+        <>
+          <p>New name for {workspace.name}:</p>
+          <input value={value} maxLength={60} onChange={(e) => setValue(e.target.value)} />
+          <button disabled={busy || !value.trim()} onClick={renameBusiness}>Save name</button>
+        </>
+      )}
       {open === "transfer" && (
         <>
           <p>The new owner takes control of {workspace.name}. You become an admin.</p>
