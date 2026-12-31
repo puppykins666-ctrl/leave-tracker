@@ -22,14 +22,29 @@ export default function Requests({
   function review(r) {
     const emp = empOf(r.employeeId);
     if (!emp) return null;
-    const year = Number(r.startDate.slice(0, 4));
-    const days = leaveDays(emp, r.startDate, r.endDate, r.portion, holidays, year);
-    const used = leave
-      .filter((l) => l.employeeId === r.employeeId && l.type === r.type)
-      .reduce((a, l) => a + leaveDays(emp, l.startDate, l.endDate, l.portion, holidays, year), 0);
+    const count = (l, year) => leaveDays(emp, l.startDate, l.endDate, l.portion, holidays, year);
     const limit = limitFor(emp, r.type);
 
-    const overlaps = (a) => a.startDate <= r.endDate && a.endDate >= r.startDate;
+    // Each calendar year has its own allowance
+    const first = Number(r.startDate.slice(0, 4));
+    const last = Number(r.endDate.slice(0, 4));
+    const years = [];
+    for (let year = first; year <= last; year++) {
+      const days = count(r, year);
+      if (days === 0) continue;
+      const used = leave
+        .filter((l) => l.employeeId === r.employeeId && l.type === r.type)
+        .reduce((a, l) => a + count(l, year), 0);
+      years.push({ year, days, used, over: limit != null && used + days > limit });
+    }
+
+    // Same dates, and the same part of the day
+    const overlaps = (a) =>
+      a.startDate <= r.endDate &&
+      a.endDate >= r.startDate &&
+      (a.portion === "full" || r.portion === "full" || a.portion === r.portion);
+
+    const own = leave.some((l) => l.employeeId === r.employeeId && overlaps(l));
     const clash = [
       ...employees
         .filter((e) => e.id !== r.employeeId && leave.some((l) => l.employeeId === e.id && overlaps(l)))
@@ -38,13 +53,13 @@ export default function Requests({
         .filter((x) => x.id !== r.id && x.status === "pending" && x.employeeId !== r.employeeId && overlaps(x))
         .map((x) => `${empOf(x.employeeId)?.name || "Someone"} (pending)`),
     ];
-    return { emp, year, days, used, limit, clash };
+    const total = years.reduce((a, y) => a + y.days, 0);
+    return { emp, years, total, limit, own, clash: [...new Set(clash)] };
   }
 
   function card(r, manager) {
     const emp = empOf(r.employeeId);
-        const info = manager && r.status === "pending" && r.requestedBy !== userId ? review(r) : null;
-    const over = info && info.limit != null && info.used + info.days > info.limit;
+    const info = manager && r.status === "pending" && r.requestedBy !== userId ? review(r) : null;
 
     return (
       <div key={r.id} className="stat-card">
@@ -57,7 +72,7 @@ export default function Requests({
         <div className="muted">
           {r.type} · {span(r)}
           {r.portion !== "full" && ` (${r.portion.toUpperCase()} half)`}
-          {info && ` · ${fmt(info.days)} working day${info.days === 1 ? "" : "s"}`}
+          {info && ` · ${fmt(info.total)} working day${info.total === 1 ? "" : "s"}`}
         </div>
         <div className="muted" style={{ textTransform: "none" }}>Submitted {formatWhen(r.createdAt)}</div>
 
@@ -70,11 +85,18 @@ export default function Requests({
 
         {info && (
           <>
-            <p className={"preview" + (over ? " warn" : "")} style={{ marginTop: 8 }}>
-              {info.limit != null
-                ? `Would take ${info.emp.name} to ${fmt(info.used + info.days)}/${fmt(info.limit)} ${r.type} for ${info.year}`
-                : `${fmt(info.used)} ${r.type} used so far in ${info.year} (no limit set)`}
-            </p>
+            {info.years.map((y) => (
+              <p key={y.year} className={"preview" + (y.over ? " warn" : "")} style={{ marginTop: 8 }}>
+                {info.limit != null
+                  ? `Would take ${info.emp.name} to ${fmt(y.used + y.days)}/${fmt(info.limit)} ${r.type} for ${y.year}`
+                  : `${fmt(y.used)} ${r.type} used so far in ${y.year}, this adds ${fmt(y.days)} (no limit set)`}
+              </p>
+            ))}
+            {info.own && (
+              <p className="preview warn" style={{ marginTop: 8 }}>
+                {info.emp.name} already has leave on some of these dates.
+              </p>
+            )}
             {info.clash.length > 0 && (
               <p className="muted" style={{ textTransform: "none", margin: "6px 0 0" }}>
                 Also off or waiting in this period: {info.clash.join(", ")}
@@ -106,7 +128,7 @@ export default function Requests({
           </>
         )}
 
-                {(!manager || r.requestedBy === userId) && r.status === "pending" && (
+        {(!manager || r.requestedBy === userId) && r.status === "pending" && (
           <button className="delete" style={{ marginTop: 8 }} onClick={() => onCancel(r.id)}>
             Cancel request
           </button>

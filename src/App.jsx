@@ -436,6 +436,15 @@ export default function App({ workspace, role, userId, switcher, onSignOut, disp
     };
   }, [country, year, retry]);
 
+    // Also load next year's holidays, for requests that cross New Year
+  useEffect(() => {
+    const k = `${country}-${year + 1}`;
+    if (country.length !== 2 || holidaysAuto[k]) return;
+    fetchHolidays(country, year + 1)
+      .then((list) => setHolidaysAuto((prev) => ({ ...prev, [k]: list })))
+      .catch(() => {});
+  }, [country, year, holidaysAuto]);
+
   const holidayMap = {};
   Object.entries(holidaysAuto).forEach(([k, list]) => {
     if (k.startsWith(country + "-")) {
