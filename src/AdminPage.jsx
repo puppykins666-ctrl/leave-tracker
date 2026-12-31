@@ -81,7 +81,7 @@ export default function AdminPage() {
 
   if (!loaded) return null;
   if (!message && users.length === 0) {
-    return <div className="app"><h2>Page not found</h2><a className="link" href="/">Back to LeaveQuest</a></div>;
+    return <div className="app"><h2>Page not found</h2><a className="link" href="/">Back to Leave Hub</a></div>;
   }
 
   const q = query.trim().toLowerCase();
@@ -89,17 +89,15 @@ export default function AdminPage() {
     (r) => (filter === "all" || r.plan === filter) && `${r.name} ${r.owner_email}`.toLowerCase().includes(q)
   );
   const shownUsers = users.filter((u) => u.email.toLowerCase().includes(q));
-  const monthly = plans.filter((r) => r.plan === "standard").reduce((sum, r) => sum + r.staff * 1.25, 0);
 
   const count = (plan) => plans.filter((r) => r.plan === plan).length;
   const totals = [
     ["Businesses", plans.length],
     ["Accounts", users.length],
     ["Employees", plans.reduce((sum, r) => sum + Number(r.staff), 0)],
-    ["Standard", count("standard")],
     ["Free", count("free")],
+    ["Paid", plans.filter((r) => !["free", "complimentary"].includes(r.plan)).length],
     ["Complimentary", count("complimentary")],
-    ["Potential monthly", `US$${monthly.toFixed(2)}`],
   ];
   const date = (d) => (d ? new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "Never");
 
@@ -107,7 +105,7 @@ export default function AdminPage() {
     <div className="adm">
       <style>{css}</style>
       <aside>
-        <h2><img src="/icon-192.png" alt="" width="30" height="30" />LeaveQuest</h2>
+        <h2><img src="/icon-192.png" alt="" width="30" height="30" />Leave Hub</h2>
         {["overview", "businesses", "accounts", "activity"].map((v) => (
           <button key={v} className={view === v ? "on" : ""} onClick={() => setView(v)}>
             {v[0].toUpperCase() + v.slice(1)}
@@ -122,8 +120,11 @@ export default function AdminPage() {
           <input placeholder="Search names or emails" aria-label="Search" value={query} onChange={(e) => setQuery(e.target.value)} />
           <select aria-label="Filter by plan" value={filter} onChange={(e) => setFilter(e.target.value)}>
             <option value="all">All plans</option>
-            <option value="standard">Standard</option>
-            <option value="free">Free</option>
+            <option value="free">Free (5)</option>
+            <option value="starter">Starter (10)</option>
+            <option value="growth">Growth (20)</option>
+            <option value="business">Business (50)</option>
+            <option value="enterprise">Enterprise (51+)</option>
             <option value="complimentary">Complimentary</option>
           </select>
         </div>
@@ -135,8 +136,6 @@ export default function AdminPage() {
                 <div key={label}><strong>{value}</strong><small>{label}</small></div>
               ))}
             </div>
-            <small>Potential monthly is based on Standard plans, not payments received.</small>
-            <br />
           </>
         )}
 
@@ -165,12 +164,14 @@ export default function AdminPage() {
                     <small>{r.owner_email}</small>
                     <small>
                       {r.staff} employees · {r.plan}
-                      {r.plan === "standard" && ` · US$${(r.staff * 1.25).toFixed(2)}/mo`}
                     </small>
                   </div>
                   <select aria-label={`Plan for ${r.name}`} value={r.plan} onChange={(e) => changePlan(r, e.target.value)}>
-                    <option value="free">Free</option>
-                    <option value="standard">Standard</option>
+                    <option value="free">Free (5)</option>
+                    <option value="starter">Starter (10)</option>
+                    <option value="growth">Growth (20)</option>
+                    <option value="business">Business (50)</option>
+                    <option value="enterprise">Enterprise (51+)</option>
                     <option value="complimentary">Complimentary</option>
                   </select>
                   <button className="del" onClick={() => deleteBusiness(r)}>Delete</button>
